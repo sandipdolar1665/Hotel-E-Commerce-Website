@@ -1,0 +1,1367 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reserve Your Seat | The Grand Meridian</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0a0b;
+            --bg-elevated: #141416;
+            --bg-card: #1a1a1d;
+            --fg: #faf9f7;
+            --muted: #8a8a8d;
+            --accent: #c9a227;
+            --accent-dim: #a68520;
+            --accent-light: #e8d59a;
+            --border: rgba(201, 162, 39, 0.15);
+            --glass: rgba(255, 255, 255, 0.03);
+            --success: #22c55e;
+            --error: #ef4444;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            color: var(--fg);
+            min-height: 100vh;
+        }
+
+        .font-display {
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* Background */
+        .bg-atmosphere {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background:
+                radial-gradient(ellipse 80% 50% at 50% -20%, rgba(201, 162, 39, 0.08) 0%, transparent 60%),
+                linear-gradient(180deg, var(--bg) 0%, #0f0f11 100%);
+        }
+
+        .bg-noise {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            opacity: 0.25;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+            pointer-events: none;
+        }
+
+        /* Decorative Elements */
+        .decorative-circle {
+            position: absolute;
+            border-radius: 50%;
+            border: 1px solid rgba(201, 162, 39, 0.08);
+            pointer-events: none;
+        }
+
+        /* Navigation */
+        .nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            padding: 1.5rem 2rem;
+            background: linear-gradient(180deg, var(--bg) 0%, transparent 100%);
+            transition: all 0.4s ease;
+        }
+
+        .nav.scrolled {
+            background: rgba(10, 10, 11, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .nav-link {
+            position: relative;
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 0.875rem;
+            font-weight: 500;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            transition: color 0.3s ease;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 1px;
+            background: var(--accent);
+            transition: width 0.3s ease;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            color: var(--fg);
+        }
+
+        .nav-link:hover::after,
+        .nav-link.active::after {
+            width: 100%;
+        }
+
+        /* Animations */
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0) rotate(0deg);
+            }
+
+            50% {
+                transform: translateY(-20px) rotate(3deg);
+            }
+        }
+
+        @keyframes shimmer {
+            0% {
+                background-position: -200% 0;
+            }
+
+            100% {
+                background-position: 200% 0;
+            }
+        }
+
+        /* Hero */
+        .hero {
+            min-height: 50vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8rem 2rem 4rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-decoration-1 {
+            width: 500px;
+            height: 500px;
+            top: -150px;
+            right: -100px;
+            animation: float 25s ease-in-out infinite;
+        }
+
+        .hero-decoration-2 {
+            width: 300px;
+            height: 300px;
+            bottom: -50px;
+            left: -50px;
+            animation: float 20s ease-in-out infinite reverse;
+        }
+
+        .hero-content {
+            text-align: center;
+            max-width: 800px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 1.5rem;
+            opacity: 0;
+            animation: fadeUp 0.8s ease 0.2s forwards;
+        }
+
+        .hero-title {
+            font-size: clamp(2.5rem, 6vw, 4rem);
+            line-height: 1.1;
+            letter-spacing: -0.02em;
+            margin-bottom: 1.5rem;
+            opacity: 0;
+            animation: fadeUp 0.8s ease 0.3s forwards;
+        }
+
+        .hero-title em {
+            font-style: italic;
+            color: var(--accent);
+        }
+
+        .hero-subtitle {
+            font-size: 1rem;
+            color: var(--muted);
+            max-width: 500px;
+            margin: 0 auto;
+            line-height: 1.7;
+            opacity: 0;
+            animation: fadeUp 0.8s ease 0.4s forwards;
+        }
+
+        /* Main Content */
+        .main-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem 6rem;
+        }
+
+        /* Reservation Form Container */
+        .reservation-container {
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: 3rem;
+            align-items: start;
+        }
+
+        /* Form Card */
+        .form-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            overflow: hidden;
+            opacity: 0;
+            animation: fadeUp 0.8s ease 0.5s forwards;
+        }
+
+        .form-header {
+            padding: 2rem;
+            border-bottom: 1px solid var(--border);
+            background: linear-gradient(180deg, rgba(201, 162, 39, 0.03) 0%, transparent 100%);
+        }
+
+        .form-header h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.75rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-header p {
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        .form-body {
+            padding: 2rem;
+        }
+
+        .form-section {
+            margin-bottom: 2rem;
+        }
+
+        .form-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .form-section-title {
+            font-size: 0.7rem;
+            font-weight: 600;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .form-section-title::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.25rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .form-group:last-child {
+            margin-bottom: 0;
+        }
+
+        .form-group.full {
+            grid-column: 1 / -1;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 0.75rem;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 1rem 1.25rem;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--fg);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(201, 162, 39, 0.1);
+        }
+
+        .form-input::placeholder {
+            color: var(--muted);
+            opacity: 0.5;
+        }
+
+        select.form-input {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238a8a8d' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 1rem center;
+            padding-right: 3rem;
+        }
+
+        /* Venue Selection */
+        .venue-options {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+        }
+
+        .venue-option {
+            position: relative;
+            padding: 1.25rem;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .venue-option:hover {
+            border-color: rgba(201, 162, 39, 0.3);
+        }
+
+        .venue-option.selected {
+            border-color: var(--accent);
+            background: rgba(201, 162, 39, 0.05);
+        }
+
+        .venue-option input {
+            position: absolute;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .venue-icon {
+            width: 40px;
+            height: 40px;
+            margin: 0 auto 0.75rem;
+            color: var(--accent);
+            opacity: 0.7;
+            transition: opacity 0.3s ease;
+        }
+
+        .venue-option.selected .venue-icon {
+            opacity: 1;
+        }
+
+        .venue-name {
+            font-family: 'Playfair Display', serif;
+            font-size: 1rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .venue-type {
+            font-size: 0.7rem;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* Guest Counter */
+        .guest-counter {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem 1.25rem;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+        }
+
+        .counter-label {
+            font-size: 0.9rem;
+        }
+
+        .counter-controls {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .counter-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--fg);
+            font-size: 1.25rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .counter-btn:hover:not(:disabled) {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .counter-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .counter-value {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            min-width: 40px;
+            text-align: center;
+        }
+
+        /* Time Slots */
+        .time-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.75rem;
+        }
+
+        .time-slot {
+            padding: 0.875rem;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.85rem;
+        }
+
+        .time-slot:hover {
+            border-color: rgba(201, 162, 39, 0.3);
+        }
+
+        .time-slot.selected {
+            border-color: var(--accent);
+            background: rgba(201, 162, 39, 0.1);
+            color: var(--accent);
+        }
+
+        .time-slot.unavailable {
+            opacity: 0.3;
+            cursor: not-allowed;
+            text-decoration: line-through;
+        }
+
+        /* Special Requests */
+        .special-requests {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        /* Form Footer */
+        .form-footer {
+            padding: 2rem;
+            border-top: 1px solid var(--border);
+            background: var(--bg-elevated);
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 1rem 2rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            text-decoration: none;
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: var(--bg);
+            width: 100%;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--accent-dim);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(201, 162, 39, 0.2);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--fg);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: sticky;
+            top: 120px;
+        }
+
+        .summary-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            overflow: hidden;
+            opacity: 0;
+            animation: fadeUp 0.8s ease 0.6s forwards;
+        }
+
+        .summary-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border);
+            background: linear-gradient(180deg, rgba(201, 162, 39, 0.03) 0%, transparent 100%);
+        }
+
+        .summary-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.25rem;
+        }
+
+        .summary-body {
+            padding: 1.5rem;
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.875rem 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .summary-item:last-child {
+            border-bottom: none;
+        }
+
+        .summary-label {
+            font-size: 0.85rem;
+            color: var(--muted);
+        }
+
+        .summary-value {
+            font-weight: 500;
+        }
+
+        .summary-total {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 2px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .summary-total .label {
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .summary-total .value {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.75rem;
+            color: var(--accent);
+        }
+
+        /* Info Cards */
+        .info-cards {
+            display: grid;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .info-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.25rem;
+            display: flex;
+            gap: 1rem;
+            opacity: 0;
+            animation: fadeUp 0.8s ease 0.7s forwards;
+        }
+
+        .info-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: rgba(201, 162, 39, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent);
+            flex-shrink: 0;
+        }
+
+        .info-content h4 {
+            font-size: 0.9rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .info-content p {
+            font-size: 0.8rem;
+            color: var(--muted);
+        }
+
+        /* Confirmation Modal */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(10px);
+            z-index: 200;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            width: 90%;
+            max-width: 500px;
+            padding: 3rem;
+            text-align: center;
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+        }
+
+        .modal-overlay.active .modal {
+            transform: scale(1);
+        }
+
+        .success-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 1.5rem;
+            background: rgba(34, 197, 94, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--success);
+            animation: scaleIn 0.5s ease 0.2s both;
+        }
+
+        .modal-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.75rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .modal-desc {
+            color: var(--muted);
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+
+        .confirmation-number {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.25rem;
+            margin-bottom: 2rem;
+        }
+
+        .confirmation-label {
+            font-size: 0.7rem;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 0.5rem;
+        }
+
+        .confirmation-value {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            color: var(--accent);
+            letter-spacing: 0.15em;
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--bg-elevated);
+            border-top: 1px solid var(--border);
+            padding: 3rem 2rem;
+            text-align: center;
+        }
+
+        .footer-text {
+            color: var(--muted);
+            font-size: 0.85rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .reservation-container {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                position: relative;
+                top: 0;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav {
+                padding: 1rem;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .hero {
+                padding: 6rem 1.5rem 3rem;
+            }
+
+            .main-content {
+                padding: 0 1rem 4rem;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .venue-options {
+                grid-template-columns: 1fr;
+            }
+
+            .time-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .hero-decoration-1,
+            .hero-decoration-2 {
+                display: none;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="bg-atmosphere"></div>
+    <div class="bg-noise"></div>
+
+    <!-- Navigation -->
+    <nav class="nav" id="nav">
+        <div class="flex items-center justify-between max-w-7xl mx-auto">
+            <a href="index.html" class="font-display text-xl tracking-wide">
+                <span class="text-[var(--accent)]">The Grand</span> Meridian
+            </a>
+            <div class="hidden md:flex items-center gap-8 nav-links">
+                <a href="index.html">Home</a>
+                <a href="room.html">Rooms</a>
+                <a href="about.html">About us</a>
+                <a href="dining.html">Dining</a>
+                <a href="events.html">Event</a>
+                <a href="gallary.html">gallary</a>
+                <a href="contact.html">Contact us</a>
+            </div>
+            <a href="index.html" class="btn btn-secondary hidden md:inline-flex"
+                style="padding: 0.75rem 1.5rem; flex: none;">
+                Back to Home
+            </a>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <section class="hero">
+        <div class="decorative-circle hero-decoration-1"></div>
+        <div class="decorative-circle hero-decoration-2"></div>
+        <div class="hero-content">
+            <span class="hero-eyebrow">
+                <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24">
+                    <path
+                        d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                </svg>
+                Table Reservation
+            </span>
+            <h1 class="hero-title font-display">
+                Reserve Your <em>Perfect</em> Table
+            </h1>
+            <p class="hero-subtitle">
+                Book your unforgettable dining experience at one of our award-winning venues. Limited availability for
+                special occasions.
+            </p>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="reservation-container">
+            <!-- Form -->
+            <div class="form-card">
+                <div class="form-header">
+                    <h2>Make a Reservation</h2>
+                    <p>Complete the form below to secure your table</p>
+                </div>
+
+                <form id="reservationForm" class="form-body">
+                    <!-- Venue Selection -->
+                    <div class="form-section">
+                        <div class="form-section-title">Select Venue</div>
+                        <div class="venue-options">
+                            <label class="venue-option selected">
+                                <input type="radio" name="venue" value="aurum" checked>
+                                <svg class="venue-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="1.5">
+                                    <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
+                                </svg>
+                                <div class="venue-name">Aurum</div>
+                                <div class="venue-type">Fine Dining</div>
+                            </label>
+                            <label class="venue-option">
+                                <input type="radio" name="venue" value="meridian-bar">
+                                <svg class="venue-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="1.5">
+                                    <path
+                                        d="M8 22V19M8 19H5V12C5 10.8954 5.89543 10 7 10H9C10.1046 10 11 10.8954 11 12V19H8Z" />
+                                    <path
+                                        d="M16 22V19M16 19H19V12C19 10.8954 18.1046 10 17 10H15C13.8954 10 13 10.8954 13 12V19H16Z" />
+                                </svg>
+                                <div class="venue-name">Meridian Bar</div>
+                                <div class="venue-type">Cocktails</div>
+                            </label>
+                            <label class="venue-option">
+                                <input type="radio" name="venue" value="terrace">
+                                <svg class="venue-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="1.5">
+                                    <circle cx="12" cy="12" r="5" />
+                                    <line x1="12" y1="1" x2="12" y2="3" />
+                                    <line x1="12" y1="21" x2="12" y2="23" />
+                                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+                                    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+                                    <line x1="1" y1="12" x2="3" y2="12" />
+                                    <line x1="21" y1="12" x2="23" y2="12" />
+                                </svg>
+                                <div class="venue-name">Terrace</div>
+                                <div class="venue-type">All-Day Dining</div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Date & Time -->
+                    <div class="form-section">
+                        <div class="form-section-title">Date & Time</div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label" for="date">Reservation Date</label>
+                                <input type="date" id="date" class="form-input" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Select Time</label>
+                                <div class="time-grid" id="timeGrid">
+                                    <div class="time-slot" data-time="18:00">6:00 PM</div>
+                                    <div class="time-slot" data-time="18:30">6:30 PM</div>
+                                    <div class="time-slot" data-time="19:00">7:00 PM</div>
+                                    <div class="time-slot" data-time="19:30">7:30 PM</div>
+                                    <div class="time-slot" data-time="20:00">8:00 PM</div>
+                                    <div class="time-slot" data-time="20:30">8:30 PM</div>
+                                    <div class="time-slot" data-time="21:00">9:00 PM</div>
+                                    <div class="time-slot unavailable" data-time="21:30">9:30 PM</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Party Size -->
+                    <div class="form-section">
+                        <div class="form-section-title">Party Size</div>
+                        <div class="guest-counter">
+                            <div>
+                                <div class="counter-label">Number of Guests</div>
+                                <div style="font-size: 0.75rem; color: var(--muted);">Maximum 8 guests per reservation
+                                </div>
+                            </div>
+                            <div class="counter-controls">
+                                <button type="button" class="counter-btn" id="guestMinus" disabled>-</button>
+                                <span class="counter-value" id="guestCount">2</span>
+                                <button type="button" class="counter-btn" id="guestPlus">+</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Personal Information -->
+                    <div class="form-section">
+                        <div class="form-section-title">Your Information</div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label" for="firstName">First Name</label>
+                                <input type="text" id="firstName" class="form-input" placeholder="John" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="lastName">Last Name</label>
+                                <input type="text" id="lastName" class="form-input" placeholder="Doe" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label" for="email">Email Address</label>
+                                <input type="email" id="email" class="form-input" placeholder="john@example.com"
+                                    required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="phone">Phone Number</label>
+                                <input type="tel" id="phone" class="form-input" placeholder="+1 (234) 567-890" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Special Requests -->
+                    <div class="form-section">
+                        <div class="form-section-title">Special Requests</div>
+                        <div class="form-group full">
+                            <label class="form-label" for="requests">Any dietary requirements or special
+                                occasions?</label>
+                            <textarea id="requests" class="form-input special-requests"
+                                placeholder="Let us know if you have any special requests..."></textarea>
+                        </div>
+                    </div>
+                </form>
+
+                <div class="form-footer">
+                    <button type="button" class="btn btn-primary" id="submitBtn" disabled>
+                        Confirm Reservation
+                    </button>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <div class="summary-card">
+                    <div class="summary-header">
+                        <h3 class="summary-title">Reservation Summary</h3>
+                    </div>
+                    <div class="summary-body">
+                        <div class="summary-item">
+                            <span class="summary-label">Venue</span>
+                            <span class="summary-value" id="summaryVenue">Aurum</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">Date</span>
+                            <span class="summary-value" id="summaryDate">-</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">Time</span>
+                            <span class="summary-value" id="summaryTime">-</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">Guests</span>
+                            <span class="summary-value" id="summaryGuests">2 Guests</span>
+                        </div>
+                        <div class="summary-total">
+                            <span class="label">Estimated Total</span>
+                            <span class="value" id="summaryTotal">$0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="info-cards">
+                    <div class="info-card">
+                        <div class="info-icon">
+                            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10" />
+                                <polyline points="12 6 12 12 16 14" />
+                            </svg>
+                        </div>
+                        <div class="info-content">
+                            <h4>Reservation Time</h4>
+                            <p>Table held for 15 minutes past reservation time</p>
+                        </div>
+                    </div>
+                    <div class="info-card">
+                        <div class="info-card">
+                            <div class="info-icon">
+                                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path
+                                        d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72" />
+                                </svg>
+                            </div>
+                            <div class="info-content">
+                                <h4>Need Help?</h4>
+                                <p>Call us at +1 (234) 567-890</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p class="footer-text">© 2024 The Grand Meridian. All rights reserved.</p>
+    </footer>
+
+    <!-- Confirmation Modal -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal">
+            <div class="success-icon">
+                <svg width="40" height="40" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                    <polyline points="22 4 12 14.01 9 11.01" />
+                </svg>
+            </div>
+            <h2 class="modal-title font-display">Reservation Confirmed!</h2>
+            <p class="modal-desc">Your table has been reserved. A confirmation email has been sent to your email
+                address.</p>
+            <div class="confirmation-number">
+                <div class="confirmation-label">Confirmation Number</div>
+                <div class="confirmation-value" id="confirmationNumber">GM-2024-XXXXX</div>
+            </div>
+            <button class="btn btn-primary" onclick="closeModal()">Done</button>
+        </div>
+    </div>
+
+    <script>
+        // State
+        let state = {
+            venue: 'aurum',
+            date: '',
+            time: '',
+            guests: 2,
+            firstName: '',
+            lastName: '',
+            email: '',
+            phone: '',
+            requests: ''
+        };
+
+        // Venue prices per person
+        const venuePrices = {
+            'aurum': 150,
+            'meridian-bar': 80,
+            'terrace': 60
+        };
+
+        // DOM Elements
+        const form = document.getElementById('reservationForm');
+        const dateInput = document.getElementById('date');
+        const timeSlots = document.querySelectorAll('.time-slot');
+        const venueOptions = document.querySelectorAll('.venue-option');
+        const guestMinus = document.getElementById('guestMinus');
+        const guestPlus = document.getElementById('guestPlus');
+        const guestCount = document.getElementById('guestCount');
+        const submitBtn = document.getElementById('submitBtn');
+        const nav = document.getElementById('nav');
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function () {
+            // Set min date to today
+            const today = new Date().toISOString().split('T')[0];
+            dateInput.min = today;
+            dateInput.value = today;
+            state.date = today;
+
+            // Setup event listeners
+            setupVenueSelection();
+            setupTimeSelection();
+            setupGuestCounter();
+            setupFormValidation();
+            setupNavScroll();
+
+            // Update summary
+            updateSummary();
+        });
+
+        // Venue Selection
+        function setupVenueSelection() {
+            venueOptions.forEach(option => {
+                option.addEventListener('click', function () {
+                    venueOptions.forEach(o => o.classList.remove('selected'));
+                    this.classList.add('selected');
+                    state.venue = this.querySelector('input').value;
+                    updateSummary();
+                });
+            });
+        }
+
+        // Time Selection
+        function setupTimeSelection() {
+            timeSlots.forEach(slot => {
+                slot.addEventListener('click', function () {
+                    if (this.classList.contains('unavailable')) return;
+
+                    timeSlots.forEach(s => s.classList.remove('selected'));
+                    this.classList.add('selected');
+                    state.time = this.dataset.time;
+                    updateSummary();
+                    validateForm();
+                });
+            });
+        }
+
+        // Guest Counter
+        function setupGuestCounter() {
+            guestMinus.addEventListener('click', function () {
+                if (state.guests > 1) {
+                    state.guests--;
+                    guestCount.textContent = state.guests;
+                    guestMinus.disabled = state.guests <= 1;
+                    guestPlus.disabled = false;
+                    updateSummary();
+                }
+            });
+
+            guestPlus.addEventListener('click', function () {
+                if (state.guests < 8) {
+                    state.guests++;
+                    guestCount.textContent = state.guests;
+                    guestPlus.disabled = state.guests >= 8;
+                    guestMinus.disabled = false;
+                    updateSummary();
+                }
+            });
+        }
+
+        // Form Validation
+        function setupFormValidation() {
+            const inputs = form.querySelectorAll('.form-input');
+
+            inputs.forEach(input => {
+                input.addEventListener('input', function () {
+                    state[this.id] = this.value;
+                    validateForm();
+                });
+            });
+
+            dateInput.addEventListener('change', function () {
+                state.date = this.value;
+                updateSummary();
+                validateForm();
+            });
+
+            submitBtn.addEventListener('click', submitReservation);
+        }
+
+        // Validate Form
+        function validateForm() {
+            const isValid =
+                state.date &&
+                state.time &&
+                state.firstName.trim() &&
+                state.lastName.trim() &&
+                state.email.trim() &&
+                state.phone.trim();
+
+            submitBtn.disabled = !isValid;
+        }
+
+        // Update Summary
+        function updateSummary() {
+            // Venue name
+            const venueNames = {
+                'aurum': 'Aurum',
+                'meridian-bar': 'Meridian Bar',
+                'terrace': 'Terrace'
+            };
+            document.getElementById('summaryVenue').textContent = venueNames[state.venue];
+
+            // Date
+            if (state.date) {
+                const dateObj = new Date(state.date);
+                const formatted = dateObj.toLocaleDateString('en-US', {
+                    weekday: 'short',
+                    month: 'short',
+                    day: 'numeric'
+                });
+                document.getElementById('summaryDate').textContent = formatted;
+            }
+
+            // Time
+            if (state.time) {
+                const [hours, minutes] = state.time.split(':');
+                const hour = parseInt(hours);
+                const ampm = hour >= 12 ? 'PM' : 'AM';
+                const hour12 = hour > 12 ? hour - 12 : hour;
+                document.getElementById('summaryTime').textContent = `${hour12}:${minutes} ${ampm}`;
+            } else {
+                document.getElementById('summaryTime').textContent = '-';
+            }
+
+            // Guests
+            document.getElementById('summaryGuests').textContent = `${state.guests} Guest${state.guests > 1 ? 's' : ''}`;
+
+            // Total
+            const total = venuePrices[state.venue] * state.guests;
+            document.getElementById('summaryTotal').textContent = `$${total}`;
+        }
+
+        // Submit Reservation
+        function submitReservation() {
+            // Generate confirmation number
+            const confirmNum = 'GM-' + new Date().getFullYear() + '-' +
+                Math.random().toString(36).substr(2, 5).toUpperCase();
+            document.getElementById('confirmationNumber').textContent = confirmNum;
+
+            // Show modal
+            document.getElementById('modalOverlay').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        // Close Modal
+        function closeModal() {
+            document.getElementById('modalOverlay').classList.remove('active');
+            document.body.style.overflow = '';
+
+            // Reset form
+            form.reset();
+            state = {
+                venue: 'aurum',
+                date: new Date().toISOString().split('T')[0],
+                time: '',
+                guests: 2,
+                firstName: '',
+                lastName: '',
+                email: '',
+                phone: '',
+                requests: ''
+            };
+
+            // Reset UI
+            dateInput.value = state.date;
+            guestCount.textContent = '2';
+            guestMinus.disabled = true;
+            guestPlus.disabled = false;
+            timeSlots.forEach(s => s.classList.remove('selected'));
+            venueOptions.forEach(o => o.classList.remove('selected'));
+            venueOptions[0].classList.add('selected');
+            submitBtn.disabled = true;
+
+            updateSummary();
+        }
+
+        // Nav Scroll
+        function setupNavScroll() {
+            window.addEventListener('scroll', function () {
+                if (window.scrollY > 50) {
+                    nav.classList.add('scrolled');
+                } else {
+                    nav.classList.remove('scrolled');
+                }
+            });
+        }
+    </script>
+</body>
+
+</html>

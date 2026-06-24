@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gallery | The Grand Meridian</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0a0b;
+            --bg-elevated: #141416;
+            --bg-card: #1a1a1d;
+            --fg: #faf9f7;
+            --muted: #8a8a8d;
+            --accent: #c9a227;
+            --accent-dim: #a68520;
+            --border: rgba(201, 162, 39, 0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            color: var(--fg);
+            overflow-x: hidden;
+        }
+
+        .font-display {
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* Background */
+        .bg-noise {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            opacity: 0.25;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+            pointer-events: none;
+        }
+
+        .bg-gradient {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            background:
+                radial-gradient(ellipse at 30% 0%, rgba(201, 162, 39, 0.06) 0%, transparent 50%),
+                radial-gradient(ellipse at 70% 100%, rgba(201, 162, 39, 0.04) 0%, transparent 50%),
+                var(--bg);
+            pointer-events: none;
+        }
+
+        /* Navigation */
+        .nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            padding: 1.5rem 2rem;
+            background: rgba(10, 10, 11, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .nav-link {
+            position: relative;
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 0.875rem;
+            font-weight: 500;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            transition: color 0.3s ease;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 1px;
+            background: var(--accent);
+            transition: width 0.3s ease;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            color: var(--fg);
+        }
+
+        .nav-link:hover::after,
+        .nav-link.active::after {
+            width: 100%;
+        }
+
+        /* Main Container */
+        .main-container {
+            position: relative;
+            z-index: 1;
+            padding-top: 100px;
+        }
+
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            padding: 4rem 2rem 3rem;
+            opacity: 0;
+            animation: fadeUp 0.8s ease forwards;
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: rgba(201, 162, 39, 0.1);
+            border: 1px solid var(--border);
+            border-radius: 100px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 1.5rem;
+        }
+
+        .hero-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2.5rem, 6vw, 4rem);
+            font-weight: 400;
+            margin-bottom: 1rem;
+        }
+
+        .hero-subtitle {
+            color: var(--muted);
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.7;
+        }
+
+        /* Stats Bar */
+        .stats-bar {
+            display: flex;
+            justify-content: center;
+            gap: 4rem;
+            padding: 2rem;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            color: var(--accent);
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        /* Filter Bar */
+        .filter-section {
+            padding: 0 2rem 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .filter-bar {
+            display: flex;
+            justify-content: center;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            margin-bottom: 2rem;
+        }
+
+        .filter-btn {
+            padding: 0.75rem 1.5rem;
+            background: transparent;
+            border: 1px solid var(--border);
+            border-radius: 100px;
+            color: var(--muted);
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        .filter-btn:hover,
+        .filter-btn.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: var(--bg);
+        }
+
+        /* Gallery Grid */
+        .gallery-section {
+            padding: 0 2rem 4rem;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.25rem;
+        }
+
+        .gallery-item {
+            position: relative;
+            border-radius: 16px;
+            overflow: hidden;
+            cursor: pointer;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            opacity: 0;
+            transform: scale(0.95);
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .gallery-item.visible {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .gallery-item:hover {
+            border-color: rgba(201, 162, 39, 0.4);
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .gallery-item.wide {
+            grid-column: span 2;
+        }
+
+        .gallery-item.tall {
+            grid-row: span 2;
+        }
+
+        .gallery-image {
+            width: 100%;
+            height: 100%;
+            min-height: 280px;
+            object-fit: cover;
+            transition: transform 0.7s ease;
+        }
+
+        .gallery-item:hover .gallery-image {
+            transform: scale(1.08);
+        }
+
+        .gallery-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, transparent 40%, rgba(10, 10, 11, 0.9) 100%);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 1.5rem;
+        }
+
+        .gallery-item:hover .gallery-overlay {
+            opacity: 1;
+        }
+
+        .gallery-category {
+            font-size: 0.7rem;
+            font-weight: 600;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 0.5rem;
+        }
+
+        .gallery-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.25rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .gallery-location {
+            font-size: 0.85rem;
+            color: var(--muted);
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .gallery-location svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        .gallery-expand {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            width: 40px;
+            height: 40px;
+            background: rgba(10, 10, 11, 0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transform: scale(0.8);
+            transition: all 0.3s ease;
+        }
+
+        .gallery-item:hover .gallery-expand {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .gallery-expand svg {
+            width: 18px;
+            height: 18px;
+            color: var(--fg);
+        }
+
+        /* Lightbox */
+        .lightbox {
+            position: fixed;
+            inset: 0;
+            z-index: 200;
+            background: rgba(10, 10, 11, 0.98);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .lightbox.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .lightbox-content {
+            position: relative;
+            max-width: 90vw;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .lightbox-image {
+            max-width: 100%;
+            max-height: 80vh;
+            border-radius: 12px;
+            object-fit: contain;
+        }
+
+        .lightbox-info {
+            text-align: center;
+            margin-top: 1.5rem;
+            max-width: 600px;
+        }
+
+        .lightbox-category {
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 0.5rem;
+        }
+
+        .lightbox-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .lightbox-description {
+            color: var(--muted);
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        .lightbox-close {
+            position: absolute;
+            top: 2rem;
+            right: 2rem;
+            width: 50px;
+            height: 50px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .lightbox-close:hover {
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .lightbox-close:hover svg {
+            color: var(--bg);
+        }
+
+        .lightbox-close svg {
+            width: 20px;
+            height: 20px;
+            color: var(--fg);
+        }
+
+        .lightbox-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 50px;
+            height: 50px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .lightbox-nav:hover {
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .lightbox-nav:hover svg {
+            color: var(--bg);
+        }
+
+        .lightbox-nav svg {
+            width: 20px;
+            height: 20px;
+            color: var(--fg);
+        }
+
+        .lightbox-prev {
+            left: 2rem;
+        }
+
+        .lightbox-next {
+            right: 2rem;
+        }
+
+        .lightbox-counter {
+            position: absolute;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.85rem;
+            color: var(--muted);
+            background: var(--bg-card);
+            padding: 0.5rem 1rem;
+            border-radius: 100px;
+            border: 1px solid var(--border);
+        }
+
+        /* Load More */
+        .load-more-section {
+            text-align: center;
+            padding: 2rem 0 4rem;
+        }
+
+        .btn {
+            padding: 1rem 2.5rem;
+            border-radius: 10px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: var(--bg);
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-dim);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(201, 162, 39, 0.3);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--fg);
+        }
+
+        .btn-outline:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--bg-elevated);
+            border-top: 1px solid var(--border);
+            padding: 4rem 2rem 2rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 3rem;
+        }
+
+        .footer-brand {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.25rem;
+            margin-bottom: 1rem;
+        }
+
+        .footer-brand span {
+            color: var(--accent);
+        }
+
+        .footer-title {
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--fg);
+            margin-bottom: 1.25rem;
+        }
+
+        .footer-links {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 0.75rem;
+        }
+
+        .footer-links a {
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 0.875rem;
+            transition: color 0.3s ease;
+        }
+
+        .footer-links a:hover {
+            color: var(--accent);
+        }
+
+        .footer-bottom {
+            max-width: 1200px;
+            margin: 3rem auto 0;
+            padding-top: 2rem;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .gallery-item.wide {
+                grid-column: span 1;
+            }
+
+            .gallery-item.tall {
+                grid-row: span 1;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+
+            .gallery-grid {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+                gap: 1rem;
+            }
+
+            .lightbox-nav {
+                width: 40px;
+                height: 40px;
+            }
+
+            .lightbox-prev {
+                left: 1rem;
+            }
+
+            .lightbox-next {
+                right: 1rem;
+            }
+
+            .lightbox-close {
+                top: 1rem;
+                right: 1rem;
+            }
+
+            .stats-bar {
+                gap: 2rem;
+            }
+
+            .footer-bottom {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Background -->
+    <div class="bg-gradient"></div>
+    <div class="bg-noise"></div>
+
+    <!-- Navigation -->
+    <nav class="nav">
+        <div class="flex items-center justify-between max-w-7xl mx-auto">
+            <a href="index.html" class="font-display text-xl tracking-wide">
+                <span class="text-[var(--accent)]">The Grand</span> Meridian
+            </a>
+            <div class="hidden md:flex items-center gap-8 nav-links">
+                <a href="index.html">Home</a>
+                <a href="room.html">Rooms</a>
+                <a href="about.html">About us</a>
+                <a href="dining.html">Dining</a>
+                <a href="events.html">Event</a>
+                <a href="gallary.html">gallary</a>
+                <a href="contact.html">Contact us</a>
+            </div>
+            <a href="booking.html" class="btn btn-primary hidden md:inline-flex" style="padding: 0.75rem 1.5rem;">
+                Book Now
+            </a>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Hero -->
+        <section class="hero">
+            <div class="hero-badge">
+                <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M4 4h16v16H4z" fill="none" stroke="currentColor" stroke-width="2" />
+                    <circle cx="8.5" cy="8.5" r="1.5" />
+                    <path d="M4 20l5-8 4 6 3-4 5 6" />
+                </svg>
+                Visual Journey
+            </div>
+            <h1 class="hero-title">Our Gallery</h1>
+            <p class="hero-subtitle">
+                Explore the elegance and grandeur of The Grand Meridian through our curated collection of stunning
+                imagery.
+            </p>
+        </section>
+
+        <!-- Stats -->
+        <div class="stats-bar">
+            <div class="stat-item">
+                <div class="stat-value">247</div>
+                <div class="stat-label">Photos</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value">12</div>
+                <div class="stat-label">Categories</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value">4</div>
+                <div class="stat-label">Video Tours</div>
+            </div>
+        </div>
+
+        <!-- Filter Section -->
+        <div class="filter-section">
+            <div class="filter-bar">
+                <button class="filter-btn active" data-filter="all">All Photos</button>
+                <button class="filter-btn" data-filter="rooms">Rooms & Suites</button>
+                <button class="filter-btn" data-filter="dining">Dining</button>
+                <button class="filter-btn" data-filter="events">Events</button>
+                <button class="filter-btn" data-filter="architecture">Architecture</button>
+                <button class="filter-btn" data-filter="amenities">Amenities</button>
+            </div>
+        </div>
+
+        <!-- Gallery Grid -->
+        <section class="gallery-section">
+            <div class="gallery-grid" id="galleryGrid">
+                <!-- Items rendered by JS -->
+            </div>
+        </section>
+
+        <!-- Load More -->
+        <div class="load-more-section">
+            <button class="btn btn-outline" id="loadMoreBtn">
+                Load More Photos
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 5v14M5 12l7 7 7-7" />
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- Lightbox -->
+    <div class="lightbox" id="lightbox">
+        <button class="lightbox-close" onclick="closeLightbox()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M18 6L6 18M6 6l12 12" />
+            </svg>
+        </button>
+
+        <button class="lightbox-nav lightbox-prev" onclick="navigateLightbox(-1)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M15 18l-6-6 6-6" />
+            </svg>
+        </button>
+
+        <button class="lightbox-nav lightbox-next" onclick="navigateLightbox(1)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M9 18l6-6-6-6" />
+            </svg>
+        </button>
+
+        <div class="lightbox-content">
+            <img src="" alt="" class="lightbox-image" id="lightboxImage">
+            <div class="lightbox-info">
+                <div class="lightbox-category" id="lightboxCategory"></div>
+                <h3 class="lightbox-title" id="lightboxTitle"></h3>
+                <p class="lightbox-description" id="lightboxDescription"></p>
+            </div>
+        </div>
+
+        <div class="lightbox-counter" id="lightboxCounter">1 / 24</div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div>
+                <p class="footer-brand"><span>The Grand</span> Meridian</p>
+                <p class="text-[var(--muted)] text-sm leading-relaxed">
+                    Experience unparalleled luxury in the heart of the city. Where every moment becomes a cherished
+                    memory.
+                </p>
+            </div>
+            <div>
+                <h4 class="footer-title">Explore</h4>
+                <ul class="footer-links">
+                    <li><a href="room.html">Rooms & Suites</a></li>
+                    <li><a href="dining.html">Fine Dining</a></li>
+                    <li><a href="gallery.html">Gallery</a></li>
+                    <li><a href="event.html">Events</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="footer-title">Experience</h4>
+                <ul class="footer-links">
+
+                    <li><a href="#">Fitness Center</a></li>
+                    <li><a href="#">Rooftop Pool</a></li>
+                    <li><a href="#">Concierge</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="footer-title">Contact</h4>
+                <ul class="footer-links">
+                    <li><a href="tel:+1234567890">+1 (234) 567-890</a></li>
+                    <li><a href="mailto:info@grandmeridian.com">info@grandmeridian.com</a></li>
+                    <li><a href="contact.html">123 Luxury Avenue, NY</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p class="text-[var(--muted)] text-sm">© 2024 The Grand Meridian. All rights reserved.</p>
+            <div class="flex gap-4">
+                <a href="#" class="text-[var(--muted)] hover:text-[var(--accent)] transition-colors text-sm">Privacy
+                    Policy</a>
+                <a href="#" class="text-[var(--muted)] hover:text-[var(--accent)] transition-colors text-sm">Terms of
+                    Service</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Gallery Data
+        const galleryItems = [
+            {
+                id: 1,
+                category: 'rooms',
+                categoryName: 'Rooms & Suites',
+                title: 'Presidential Suite Living Area',
+                description: 'Elegant living space featuring hand-selected antiques and panoramic city views.',
+                location: '45th Floor',
+                image: 'https://images.unsplash.com/photo-1602002418082-a4443e081dd1?q=80&w=1200',
+                wide: true
+            },
+            {
+                id: 2,
+                category: 'architecture',
+                categoryName: 'Architecture',
+                title: 'Grand Lobby Atrium',
+                description: 'The stunning 12-story atrium with custom crystal chandelier.',
+                location: 'Main Building',
+                image: 'https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?q=80&w=1200',
+                tall: true
+            },
+            {
+                id: 3,
+                category: 'dining',
+                categoryName: 'Fine Dining',
+                title: 'Aurum Restaurant',
+                description: 'Our signature restaurant offering contemporary French cuisine.',
+                location: 'Ground Floor',
+                image: 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?q=80&w=1200'
+            },
+
+            {
+                id: 5,
+                category: 'rooms',
+                categoryName: 'Rooms & Suites',
+                title: 'Deluxe Room Workspace',
+                description: 'Thoughtfully designed workspace for the modern traveler.',
+                location: 'Floors 20-35',
+                image: 'https://images.unsplash.com/photo-1618773928121-c32242e63f39?q=80&w=1200'
+            },
+            {
+                id: 6,
+                category: 'amenities',
+                categoryName: 'Amenities',
+                title: 'Rooftop Infinity Pool',
+                description: 'Breathtaking views meet relaxation at our rooftop oasis.',
+                location: '52nd Floor',
+                image: 'https://images.unsplash.com/photo-1571896349842-33c89424de2d?q=80&w=1200',
+                tall: true
+            },
+            {
+                id: 7,
+                category: 'events',
+                categoryName: 'Events',
+                title: 'Grand Ballroom',
+                description: 'Our 800-seat ballroom perfect for weddings and galas.',
+                location: 'Events Floor',
+                image: 'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?q=80&w=1200',
+                wide: true
+            },
+            {
+                id: 8,
+                category: 'dining',
+                categoryName: 'Fine Dining',
+                title: 'Private Dining Room',
+                description: 'Intimate setting for exclusive dining experiences.',
+                location: 'Aurum Restaurant',
+                image: 'https://images.unsplash.com/photo-1559339352-11d035aa65de?q=80&w=1200'
+            },
+            {
+                id: 9,
+                category: 'rooms',
+                categoryName: 'Rooms & Suites',
+                title: 'Executive Suite Bedroom',
+                description: 'Premium king bedding with skyline views.',
+                location: 'Floors 36-42',
+                image: 'https://images.unsplash.com/photo-1590490360182-c33d57733427?q=80&w=1200'
+            },
+            //  
+            {
+                id: 11,
+                category: 'architecture',
+                categoryName: 'Architecture',
+                title: 'Evening Facade',
+                description: 'The Grand Meridian illuminated against the night sky.',
+                location: 'Exterior',
+                image: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?q=80&w=1200',
+                wide: true
+            },
+            {
+                id: 12,
+                category: 'amenities',
+                categoryName: 'Amenities',
+                title: 'Fitness Center',
+                description: 'State-of-the-art equipment with personal trainers.',
+                location: 'Wellness Floor',
+                image: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?q=80&w=1200'
+            },
+            {
+                id: 13,
+                category: 'dining',
+                categoryName: 'Fine Dining',
+                title: 'The Meridian Bar',
+                description: 'Craft cocktails and rare spirits in an intimate setting.',
+                location: '46th Floor',
+                image: 'https://images.unsplash.com/photo-1470337458703-46ad1756a187?q=80&w=1200'
+            },
+            {
+                id: 14,
+                category: 'rooms',
+                categoryName: 'Rooms & Suites',
+                title: 'Penthouse Terrace',
+                description: 'Private outdoor space with 360-degree views.',
+                location: '52nd Floor',
+                image: 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?q=80&w=1200',
+                wide: true
+            },
+            {
+                id: 15,
+                category: 'events',
+                categoryName: 'Events',
+                title: 'Conference Center',
+                description: 'Modern meeting facilities with cutting-edge technology.',
+                location: 'Business Center',
+                image: 'https://images.unsplash.com/photo-1517502884422-41eaead166d4?q=80&w=1200'
+            },
+            {
+                id: 16,
+                category: 'architecture',
+                categoryName: 'Architecture',
+                title: 'Spiral Staircase',
+                description: 'Custom-designed marble staircase in the west wing.',
+                location: 'Main Building',
+                image: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=1200',
+                tall: true
+            },
+
+            {
+                id: 18,
+                category: 'amenities',
+                categoryName: 'Amenities',
+                title: 'Executive Lounge',
+                description: 'Exclusive lounge for suite guests with butler service.',
+                location: '44th Floor',
+                image: 'https://images.unsplash.com/photo-1560185007-cde436f6a4d0?q=80&w=1200'
+            },
+            {
+                id: 19,
+                category: 'dining',
+                categoryName: 'Fine Dining',
+                title: 'Chef\'s Table',
+                description: 'Exclusive dining experience with our executive chef.',
+                location: 'Aurum Restaurant',
+                image: 'https://images.unsplash.com/photo-1428515613728-6b4607e44363?q=80&w=1200'
+            },
+            {
+                id: 20,
+                category: 'events',
+                categoryName: 'Events',
+                title: 'Garden Terrace',
+                description: 'Outdoor event space with cascading waterfalls.',
+                location: '3rd Floor',
+                image: 'https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?q=80&w=1200'
+            },
+            {
+                id: 21,
+                category: 'rooms',
+                categoryName: 'Rooms & Suites',
+                title: 'Royal Suite Bathroom',
+                description: 'Italian marble bathroom with rainfall shower.',
+                location: 'Floors 48-50',
+                image: 'https://images.unsplash.com/photo-1552321554-5fefe8c9ef14?q=80&w=1200'
+            },
+            {
+                id: 22,
+                category: 'amenities',
+                categoryName: 'Amenities',
+                title: 'Library Lounge',
+                description: 'Curated collection of rare books and fine cigars.',
+                location: 'Ground Floor',
+                image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=1200'
+            },
+            {
+                id: 23,
+                category: 'architecture',
+                categoryName: 'Architecture',
+                title: 'Winter Garden',
+                description: 'Glass-enclosed garden with year-round blooms.',
+                location: 'East Wing',
+                image: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?q=80&w=1200'
+            },
+
+        ];
+
+        // State
+        let currentFilter = 'all';
+        let displayedCount = 12;
+        let currentLightboxIndex = 0;
+        let filteredItems = [...galleryItems];
+
+        // DOM Elements
+        let galleryGrid = null;
+        let lightbox = null;
+        let lightboxImage = null;
+        let lightboxCategory = null;
+        let lightboxTitle = null;
+        let lightboxDescription = null;
+        let lightboxCounter = null;
+        let loadMoreBtn = null;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function () {
+            galleryGrid = document.getElementById('galleryGrid');
+            lightbox = document.getElementById('lightbox');
+            lightboxImage = document.getElementById('lightboxImage');
+            lightboxCategory = document.getElementById('lightboxCategory');
+            lightboxTitle = document.getElementById('lightboxTitle');
+            lightboxDescription = document.getElementById('lightboxDescription');
+            lightboxCounter = document.getElementById('lightboxCounter');
+            loadMoreBtn = document.getElementById('loadMoreBtn');
+
+            renderGallery();
+            setupFilters();
+            setupKeyboardNavigation();
+        });
+
+        // Render Gallery
+        function renderGallery() {
+            if (!galleryGrid) return;
+
+            // Filter items
+            filteredItems = currentFilter === 'all'
+                ? [...galleryItems]
+                : galleryItems.filter(item => item.category === currentFilter);
+
+            const itemsToShow = filteredItems.slice(0, displayedCount);
+
+            galleryGrid.innerHTML = itemsToShow.map((item, index) => `
+        <div class="gallery-item ${item.wide ? 'wide' : ''} ${item.tall ? 'tall' : ''}" 
+             data-index="${index}" 
+             onclick="openLightbox(${index})"
+             style="transition-delay: ${(index % 6) * 50}ms">
+          <img src="${item.image}" alt="${item.title}" class="gallery-image" loading="lazy">
+          <div class="gallery-overlay">
+            <div class="gallery-category">${item.categoryName}</div>
+            <h3 class="gallery-title">${item.title}</h3>
+            <div class="gallery-location">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                <circle cx="12" cy="10" r="3"/>
+              </svg>
+              ${item.location}
+            </div>
+          </div>
+          <div class="gallery-expand">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>
+            </svg>
+          </div>
+        </div>
+      `).join('');
+
+            // Trigger visibility animation
+            setTimeout(() => {
+                document.querySelectorAll('.gallery-item').forEach(item => {
+                    item.classList.add('visible');
+                });
+            }, 100);
+
+            // Update load more button
+            if (loadMoreBtn) {
+                loadMoreBtn.style.display = displayedCount >= filteredItems.length ? 'none' : 'inline-flex';
+            }
+        }
+
+        // Setup Filters
+        function setupFilters() {
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.addEventListener('click', function () {
+                    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+
+                    currentFilter = this.dataset.filter;
+                    displayedCount = 12;
+                    renderGallery();
+                });
+            });
+
+            // Load more
+            if (loadMoreBtn) {
+                loadMoreBtn.addEventListener('click', function () {
+                    displayedCount += 8;
+                    renderGallery();
+                });
+            }
+        }
+
+        // Lightbox Functions
+        function openLightbox(index) {
+            currentLightboxIndex = index;
+            updateLightboxContent();
+
+            if (lightbox) {
+                lightbox.classList.add('active');
+                document.body.style.overflow = 'hidden';
+            }
+        }
+
+        function closeLightbox() {
+            if (lightbox) {
+                lightbox.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+        }
+
+        function navigateLightbox(direction) {
+            currentLightboxIndex += direction;
+
+            if (currentLightboxIndex < 0) {
+                currentLightboxIndex = filteredItems.length - 1;
+            } else if (currentLightboxIndex >= filteredItems.length) {
+                currentLightboxIndex = 0;
+            }
+
+            updateLightboxContent();
+        }
+
+        function updateLightboxContent() {
+            const item = filteredItems[currentLightboxIndex];
+            if (!item) return;
+
+            if (lightboxImage) lightboxImage.src = item.image;
+            if (lightboxImage) lightboxImage.alt = item.title;
+            if (lightboxCategory) lightboxCategory.textContent = item.categoryName;
+            if (lightboxTitle) lightboxTitle.textContent = item.title;
+            if (lightboxDescription) lightboxDescription.textContent = item.description;
+            if (lightboxCounter) lightboxCounter.textContent = `${currentLightboxIndex + 1} / ${filteredItems.length}`;
+        }
+
+        // Keyboard Navigation
+        function setupKeyboardNavigation() {
+            document.addEventListener('keydown', function (e) {
+                if (!lightbox || !lightbox.classList.contains('active')) return;
+
+                switch (e.key) {
+                    case 'Escape':
+                        closeLightbox();
+                        break;
+                    case 'ArrowLeft':
+                        navigateLightbox(-1);
+                        break;
+                    case 'ArrowRight':
+                        navigateLightbox(1);
+                        break;
+                }
+            });
+
+            // Close on background click
+            if (lightbox) {
+                lightbox.addEventListener('click', function (e) {
+                    if (e.target === lightbox) {
+                        closeLightbox();
+                    }
+                });
+            }
+        }
+    </script>
+</body>
+
+</html>

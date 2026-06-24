@@ -1,0 +1,1462 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Us | The Grand Meridian</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0a0b;
+            --bg-elevated: #141416;
+            --bg-card: #1a1a1d;
+            --fg: #faf9f7;
+            --muted: #8a8a8d;
+            --accent: #c9a227;
+            --accent-dim: #a68520;
+            --card: rgba(20, 20, 22, 0.8);
+            --border: rgba(201, 162, 39, 0.15);
+            --glass: rgba(255, 255, 255, 0.03);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            color: var(--fg);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .font-display {
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* Background */
+        .bg-atmosphere {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background:
+                radial-gradient(ellipse 80% 50% at 50% -20%, rgba(201, 162, 39, 0.08) 0%, transparent 60%),
+                radial-gradient(ellipse 60% 40% at 80% 100%, rgba(201, 162, 39, 0.05) 0%, transparent 50%),
+                linear-gradient(180deg, var(--bg) 0%, #0f0f11 100%);
+        }
+
+        .bg-noise {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            opacity: 0.3;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+            pointer-events: none;
+        }
+
+        /* Navigation */
+        .nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            padding: 1.5rem 2rem;
+            background: linear-gradient(180deg, var(--bg) 0%, transparent 100%);
+            transition: all 0.4s ease;
+        }
+
+        .nav.scrolled {
+            background: rgba(10, 10, 11, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .nav-link {
+            position: relative;
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 0.875rem;
+            font-weight: 500;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            transition: color 0.3s ease;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 1px;
+            background: var(--accent);
+            transition: width 0.3s ease;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            color: var(--fg);
+        }
+
+        .nav-link:hover::after,
+        .nav-link.active::after {
+            width: 100%;
+        }
+
+        /* Animations */
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes rotate {
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-15px);
+            }
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 0.3;
+            }
+
+            50% {
+                opacity: 0.6;
+            }
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 80vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8rem 2rem 4rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-decoration {
+            position: absolute;
+            border: 1px solid rgba(201, 162, 39, 0.1);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .hero-decoration-1 {
+            width: 500px;
+            height: 500px;
+            top: -150px;
+            right: -100px;
+            animation: float 20s ease-in-out infinite;
+        }
+
+        .hero-decoration-2 {
+            width: 350px;
+            height: 350px;
+            bottom: -80px;
+            left: -80px;
+            animation: float 25s ease-in-out infinite reverse;
+        }
+
+        .hero-decoration-3 {
+            width: 200px;
+            height: 200px;
+            top: 30%;
+            left: 10%;
+            animation: pulse 4s ease-in-out infinite;
+        }
+
+        .hero-content {
+            text-align: center;
+            max-width: 900px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 1.5rem;
+            opacity: 0;
+            animation: fadeUp 0.8s ease 0.2s forwards;
+        }
+
+        .hero-eyebrow::before,
+        .hero-eyebrow::after {
+            content: '';
+            width: 40px;
+            height: 1px;
+            background: var(--accent);
+            opacity: 0.5;
+        }
+
+        .hero-title {
+            font-size: clamp(3rem, 8vw, 5.5rem);
+            line-height: 1.05;
+            letter-spacing: -0.02em;
+            margin-bottom: 1.5rem;
+            opacity: 0;
+            animation: fadeUp 0.8s ease 0.4s forwards;
+        }
+
+        .hero-title em {
+            font-style: italic;
+            color: var(--accent);
+        }
+
+        .hero-subtitle {
+            font-size: 1.125rem;
+            color: var(--muted);
+            max-width: 650px;
+            margin: 0 auto;
+            line-height: 1.8;
+            opacity: 0;
+            animation: fadeUp 0.8s ease 0.6s forwards;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 1rem 2rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            text-decoration: none;
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: var(--bg);
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-dim);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(201, 162, 39, 0.25);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--fg);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* Section Styles */
+        .section {
+            padding: 6rem 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .section-alt {
+            background: var(--bg-elevated);
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .section-eyebrow {
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 1rem;
+            display: block;
+        }
+
+        .section-title {
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 400;
+            margin-bottom: 1rem;
+        }
+
+        .section-desc {
+            color: var(--muted);
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.7;
+        }
+
+        /* Story Section */
+        .story-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6rem;
+            align-items: center;
+        }
+
+        .story-content {
+            opacity: 0;
+            transform: translateX(-30px);
+            transition: all 0.8s ease;
+        }
+
+        .story-content.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .story-content h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2rem, 4vw, 3rem);
+            margin-bottom: 1.5rem;
+            line-height: 1.2;
+        }
+
+        .story-content p {
+            color: var(--muted);
+            line-height: 1.9;
+            margin-bottom: 1.5rem;
+        }
+
+        .story-visual {
+            position: relative;
+            height: 500px;
+            opacity: 0;
+            transform: translateX(30px);
+            transition: all 0.8s ease 0.2s;
+        }
+
+        .story-visual.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        /* CSS-Only Building Illustration */
+        .building-visual {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+        }
+
+        .building-base {
+            width: 200px;
+            height: 350px;
+            background: linear-gradient(180deg, var(--bg-card) 0%, var(--bg-elevated) 100%);
+            border: 1px solid var(--border);
+            border-radius: 8px 8px 0 0;
+            position: relative;
+        }
+
+        .building-base::before {
+            content: '';
+            position: absolute;
+            top: -60px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-left: 70px solid transparent;
+            border-right: 70px solid transparent;
+            border-bottom: 60px solid var(--bg-card);
+            filter: drop-shadow(0 -2px 0 var(--border));
+        }
+
+        .building-window {
+            position: absolute;
+            width: 20px;
+            height: 30px;
+            background: linear-gradient(180deg, rgba(201, 162, 39, 0.3) 0%, rgba(201, 162, 39, 0.1) 100%);
+            border: 1px solid rgba(201, 162, 39, 0.2);
+            border-radius: 3px 3px 0 0;
+        }
+
+        .window-row-1 {
+            top: 30px;
+        }
+
+        .window-row-2 {
+            top: 80px;
+        }
+
+        .window-row-3 {
+            top: 130px;
+        }
+
+        .window-row-4 {
+            top: 180px;
+        }
+
+        .window-row-5 {
+            top: 230px;
+        }
+
+        .window-col-1 {
+            left: 30px;
+        }
+
+        .window-col-2 {
+            left: 60px;
+        }
+
+        .window-col-3 {
+            left: 90px;
+        }
+
+        .window-col-4 {
+            left: 120px;
+        }
+
+        .window-col-5 {
+            left: 150px;
+        }
+
+        .building-door {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 50px;
+            height: 70px;
+            background: linear-gradient(180deg, var(--accent) 0%, var(--accent-dim) 100%);
+            border-radius: 25px 25px 0 0;
+        }
+
+        .building-flag {
+            position: absolute;
+            top: -80px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40px;
+            height: 25px;
+            background: var(--accent);
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .building-flag::after {
+            content: '';
+            position: absolute;
+            left: -2px;
+            bottom: -30px;
+            width: 2px;
+            height: 30px;
+            background: var(--muted);
+        }
+
+        /* Stats Section */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 2rem;
+        }
+
+        .stat-card {
+            text-align: center;
+            padding: 2rem;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.5s ease;
+        }
+
+        .stat-card.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .stat-value {
+            font-family: 'Playfair Display', serif;
+            font-size: 3.5rem;
+            color: var(--accent);
+            line-height: 1;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        /* Timeline */
+        .timeline {
+            position: relative;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 2px;
+            height: 100%;
+            background: var(--border);
+        }
+
+        .timeline-item {
+            display: flex;
+            justify-content: flex-end;
+            padding-right: calc(50% + 30px);
+            margin-bottom: 3rem;
+            position: relative;
+            opacity: 0;
+            transform: translateX(-20px);
+            transition: all 0.6s ease;
+        }
+
+        .timeline-item.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .timeline-item:nth-child(even) {
+            justify-content: flex-start;
+            padding-right: 0;
+            padding-left: calc(50% + 30px);
+            transform: translateX(20px);
+        }
+
+        .timeline-item:nth-child(even).visible {
+            transform: translateX(0);
+        }
+
+        .timeline-dot {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 16px;
+            height: 16px;
+            background: var(--accent);
+            border-radius: 50%;
+            border: 3px solid var(--bg);
+        }
+
+        .timeline-content {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            max-width: 350px;
+        }
+
+        .timeline-year {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            color: var(--accent);
+            margin-bottom: 0.5rem;
+        }
+
+        .timeline-title {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .timeline-desc {
+            font-size: 0.85rem;
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        /* Team Section */
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+        }
+
+        .team-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            overflow: hidden;
+            text-align: center;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.5s ease;
+        }
+
+        .team-card.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .team-card:hover {
+            border-color: rgba(201, 162, 39, 0.3);
+            transform: translateY(-5px);
+        }
+
+        /* Avatar Placeholder */
+        .team-avatar {
+            width: 100%;
+            height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .avatar-bg {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(201, 162, 39, 0.1) 0%, transparent 60%),
+                radial-gradient(ellipse at 50% 30%, rgba(201, 162, 39, 0.15) 0%, transparent 50%),
+                var(--bg-elevated);
+        }
+
+        .avatar-circle {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent), var(--accent-dim));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .avatar-circle svg {
+            width: 50px;
+            height: 50px;
+            color: var(--bg);
+        }
+
+        .team-info {
+            padding: 1.5rem;
+        }
+
+        .team-name {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.25rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .team-role {
+            font-size: 0.8rem;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 1rem;
+        }
+
+        .team-bio {
+            font-size: 0.85rem;
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        /* Values Section */
+        .values-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .value-card {
+            padding: 2.5rem;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.5s ease;
+        }
+
+        .value-card.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .value-card:hover {
+            border-color: rgba(201, 162, 39, 0.3);
+        }
+
+        .value-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, rgba(201, 162, 39, 0.2) 0%, rgba(201, 162, 39, 0.05) 100%);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .value-icon svg {
+            width: 28px;
+            height: 28px;
+            color: var(--accent);
+        }
+
+        .value-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.35rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .value-desc {
+            font-size: 0.9rem;
+            color: var(--muted);
+            line-height: 1.7;
+        }
+
+        /* CTA Section */
+        .cta-section {
+            text-align: center;
+            padding: 6rem 2rem;
+            background: linear-gradient(180deg, var(--bg) 0%, var(--bg-elevated) 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cta-decoration {
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            border: 1px solid rgba(201, 162, 39, 0.1);
+            border-radius: 50%;
+            animation: pulse 5s ease-in-out infinite;
+        }
+
+        .cta-decoration-1 {
+            top: -150px;
+            left: -100px;
+        }
+
+        .cta-decoration-2 {
+            bottom: -150px;
+            right: -100px;
+            animation-delay: 2s;
+        }
+
+        .cta-content {
+            position: relative;
+            z-index: 2;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .cta-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2rem, 5vw, 3rem);
+            margin-bottom: 1rem;
+        }
+
+        .cta-desc {
+            color: var(--muted);
+            margin-bottom: 2rem;
+            line-height: 1.7;
+        }
+
+        .cta-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--bg);
+            padding: 4rem 2rem 2rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 2fr repeat(3, 1fr);
+            gap: 3rem;
+        }
+
+        .footer-brand {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .footer-brand span {
+            color: var(--accent);
+        }
+
+        .footer-text {
+            color: var(--muted);
+            font-size: 0.875rem;
+            line-height: 1.7;
+            max-width: 300px;
+        }
+
+        .footer-title {
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            margin-bottom: 1.25rem;
+            color: var(--fg);
+        }
+
+        .footer-links {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 0.75rem;
+        }
+
+        .footer-links a {
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 0.875rem;
+            transition: color 0.3s ease;
+        }
+
+        .footer-links a:hover {
+            color: var(--accent);
+        }
+
+        .footer-bottom {
+            max-width: 1200px;
+            margin: 3rem auto 0;
+            padding-top: 2rem;
+            border-top: 1px solid var(--border);
+            text-align: center;
+            color: var(--muted);
+            font-size: 0.8rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .story-grid {
+                grid-template-columns: 1fr;
+                gap: 3rem;
+            }
+
+            .story-visual {
+                height: 400px;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav {
+                padding: 1rem;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .hero {
+                padding: 6rem 1.5rem 3rem;
+                min-height: 60vh;
+            }
+
+            .section {
+                padding: 4rem 1rem;
+            }
+
+            .hero-decoration {
+                display: none;
+            }
+
+            .timeline::before {
+                left: 20px;
+            }
+
+            .timeline-item,
+            .timeline-item:nth-child(even) {
+                padding-left: 50px;
+                padding-right: 0;
+                justify-content: flex-start;
+            }
+
+            .timeline-dot {
+                left: 20px;
+            }
+
+            .timeline-content {
+                max-width: 100%;
+            }
+
+            .footer-content {
+                grid-template-columns: 1fr 1fr;
+                gap: 2rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
+
+            .stat-card,
+            .timeline-item,
+            .team-card,
+            .value-card,
+            .story-content,
+            .story-visual {
+                opacity: 1;
+                transform: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="bg-atmosphere"></div>
+    <div class="bg-noise"></div>
+
+    <!-- Navigation -->
+    <nav class="nav" id="nav">
+        <div class="flex items-center justify-between max-w-7xl mx-auto">
+            <a href="index.html" class="font-display text-xl tracking-wide">
+                <span class="text-[var(--accent)]">The Grand</span> Meridian
+            </a>
+            <div class="hidden md:flex items-center gap-8 nav-links">
+                <a href="index.html">Home</a>
+                <a href="room.html">Rooms</a>
+                <a href="about.html">About us</a>
+                <a href="dining.html">Dining</a>
+                <a href="events.html">Event</a>
+                <a href="gallary.html">gallary</a>
+                <a href="contact.html">Contact us</a>
+            </div>
+            <a href="booking.html" class="btn btn-primary hidden md:inline-flex"
+                style="padding: 0.75rem 1.5rem; flex: none;">
+                Book Now
+            </a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-decoration hero-decoration-1"></div>
+        <div class="hero-decoration hero-decoration-2"></div>
+        <div class="hero-decoration hero-decoration-3"></div>
+
+        <div class="hero-content">
+            <span class="hero-eyebrow">Our Story</span>
+            <h1 class="hero-title font-display">
+                A Legacy of <em>Excellence</em>
+            </h1>
+            <p class="hero-subtitle">
+                Since 1924, The Grand Meridian has been a beacon of timeless elegance and uncompromising hospitality.
+                Discover the story behind our legendary hotel.
+            </p>
+        </div>
+    </section>
+
+    <!-- Story Section -->
+    <section class="section">
+        <div class="story-grid">
+            <div class="story-content" id="story-content">
+                <span class="section-eyebrow">Est. 1924</span>
+                <h2>Where History Meets Modern Luxury</h2>
+                <p>
+                    The Grand Meridian was born from a vision to create a sanctuary of refined elegance in the heart of
+                    the city. Our founder, industrialist Edward Meridian, believed that true luxury lies not in opulence
+                    alone, but in the art of exceptional service.
+                </p>
+                <p>
+                    For nearly a century, we have welcomed royalty, dignitaries, artists, and discerning travelers from
+                    around the world. Each guest becomes part of our continuing story—one defined by warmth,
+                    sophistication, and unforgettable experiences.
+                </p>
+                <p>
+                    Today, under the guidance of the third generation of the Meridian family, we continue to honor our
+                    heritage while embracing innovation. Our commitment remains unchanged: to create moments of
+                    extraordinary beauty and genuine connection.
+                </p>
+            </div>
+
+            <div class="story-visual" id="story-visual">
+                <div class="building-visual">
+                    <div class="building-base">
+                        <!-- Windows -->
+                        <div class="building-window window-row-1 window-col-1"></div>
+                        <div class="building-window window-row-1 window-col-2"></div>
+                        <div class="building-window window-row-1 window-col-3"></div>
+                        <div class="building-window window-row-1 window-col-4"></div>
+                        <div class="building-window window-row-1 window-col-5"></div>
+                        <div class="building-window window-row-2 window-col-1"></div>
+                        <div class="building-window window-row-2 window-col-2"></div>
+                        <div class="building-window window-row-2 window-col-3"></div>
+                        <div class="building-window window-row-2 window-col-4"></div>
+                        <div class="building-window window-row-2 window-col-5"></div>
+                        <div class="building-window window-row-3 window-col-1"></div>
+                        <div class="building-window window-row-3 window-col-2"></div>
+                        <div class="building-window window-row-3 window-col-3"></div>
+                        <div class="building-window window-row-3 window-col-4"></div>
+                        <div class="building-window window-row-3 window-col-5"></div>
+                        <div class="building-window window-row-4 window-col-1"></div>
+                        <div class="building-window window-row-4 window-col-2"></div>
+                        <div class="building-window window-row-4 window-col-3"></div>
+                        <div class="building-window window-row-4 window-col-4"></div>
+                        <div class="building-window window-row-4 window-col-5"></div>
+                        <div class="building-window window-row-5 window-col-2"></div>
+                        <div class="building-window window-row-5 window-col-3"></div>
+                        <div class="building-window window-row-5 window-col-4"></div>
+                        <!-- Door -->
+                        <div class="building-door"></div>
+                        <!-- Flag -->
+                        <div class="building-flag"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="section section-alt">
+        <div class="section-header">
+            <span class="section-eyebrow">By The Numbers</span>
+            <h2 class="section-title font-display">A Century of Excellence</h2>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card" data-delay="0">
+                <div class="stat-value">100</div>
+                <div class="stat-label">Years of Heritage</div>
+            </div>
+            <div class="stat-card" data-delay="100">
+                <div class="stat-value">247</div>
+                <div class="stat-label">Luxury Rooms</div>
+            </div>
+            <div class="stat-card" data-delay="200">
+                <div class="stat-value">50K+</div>
+                <div class="stat-label">Happy Guests</div>
+            </div>
+            <div class="stat-card" data-delay="300">
+                <div class="stat-value">15</div>
+                <div class="stat-label">Global Awards</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Timeline Section -->
+    <section class="section">
+        <div class="section-header">
+            <span class="section-eyebrow">Our Journey</span>
+            <h2 class="section-title font-display">Milestones</h2>
+        </div>
+
+        <div class="timeline">
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <div class="timeline-year">1924</div>
+                    <h4 class="timeline-title">The Grand Opening</h4>
+                    <p class="timeline-desc">Edward Meridian opens The Grand Meridian with 120 rooms and a vision for
+                        unmatched hospitality.</p>
+                </div>
+            </div>
+
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <div class="timeline-year">1952</div>
+                    <h4 class="timeline-title">Royal Recognition</h4>
+                    <p class="timeline-desc">Hosted royalty from 12 nations, establishing our reputation as the
+                        preferred destination for dignitaries.</p>
+                </div>
+            </div>
+
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <div class="timeline-year">1978</div>
+                    <h4 class="timeline-title">The Tower Addition</h4>
+                    <p class="timeline-desc">The iconic 30-story tower was added, featuring our legendary rooftop
+                        infinity pool.</p>
+                </div>
+            </div>
+
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <div class="timeline-year">1999</div>
+                    <h4 class="timeline-title">Michelin Recognition</h4>
+                    <p class="timeline-desc">Aurum restaurant receives its first Michelin star, marking our culinary
+                        excellence.</p>
+                </div>
+            </div>
+
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <div class="timeline-year">2015</div>
+                    <h4 class="timeline-title">Complete Renovation</h4>
+                    <p class="timeline-desc">A $200 million renovation blends our heritage with contemporary luxury and
+                        technology.</p>
+                </div>
+            </div>
+
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <div class="timeline-year">2024</div>
+                    <h4 class="timeline-title">Centenary Celebration</h4>
+                    <p class="timeline-desc">Celebrating 100 years of exceptional hospitality with new experiences and
+                        renewed commitment.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Team Section -->
+    <section class="section section-alt">
+        <div class="section-header">
+            <span class="section-eyebrow">Leadership</span>
+            <h2 class="section-title font-display">Meet Our Team</h2>
+            <p class="section-desc">The dedicated professionals who bring our vision to life every day.</p>
+        </div>
+
+        <div class="team-grid">
+            <div class="team-card">
+                <div class="team-avatar">
+                    <div class="avatar-bg"></div>
+                    <div class="avatar-circle">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                            <circle cx="12" cy="7" r="4" />
+                        </svg>
+                    </div>
+                </div>
+                <div class="team-info">
+                    <h3 class="team-name">Victoria Meridian</h3>
+                    <p class="team-role">Chairman & CEO</p>
+                    <p class="team-bio">Third-generation steward of the Meridian legacy, Victoria leads with a passion
+                        for innovation while honoring tradition.</p>
+                </div>
+            </div>
+
+            <div class="team-card">
+                <div class="team-avatar">
+                    <div class="avatar-bg"></div>
+                    <div class="avatar-circle">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                            <circle cx="12" cy="7" r="4" />
+                        </svg>
+                    </div>
+                </div>
+                <div class="team-info">
+                    <h3 class="team-name">James Hartwell</h3>
+                    <p class="team-role">Managing Director</p>
+                    <p class="team-bio">With 25 years in luxury hospitality, James oversees daily operations with
+                        meticulous attention to detail.</p>
+                </div>
+            </div>
+
+            <div class="team-card">
+                <div class="team-avatar">
+                    <div class="avatar-bg"></div>
+                    <div class="avatar-circle">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                            <circle cx="12" cy="7" r="4" />
+                        </svg>
+                    </div>
+                </div>
+                <div class="team-info">
+                    <h3 class="team-name">Marcus Chen</h3>
+                    <p class="team-role">Executive Chef</p>
+                    <p class="team-bio">Award-winning chef bringing two Michelin stars to Aurum through his innovative
+                        culinary vision.</p>
+                </div>
+            </div>
+
+            <div class="team-card">
+                <div class="team-avatar">
+                    <div class="avatar-bg"></div>
+                    <div class="avatar-circle">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                            <circle cx="12" cy="7" r="4" />
+                        </svg>
+                    </div>
+                </div>
+                <div class="team-info">
+                    <h3 class="team-name">Isabella Rossini</h3>
+                    <p class="team-role">Director of Experience</p>
+                    <p class="team-bio">Curating unforgettable moments for every guest through personalized service and
+                        attention.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Values Section -->
+    <section class="section">
+        <div class="section-header">
+            <span class="section-eyebrow">Our Philosophy</span>
+            <h2 class="section-title font-display">Core Values</h2>
+            <p class="section-desc">The principles that guide every interaction and decision at The Grand Meridian.</p>
+        </div>
+
+        <div class="values-grid">
+            <div class="value-card">
+                <div class="value-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path
+                            d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                    </svg>
+                </div>
+                <h3 class="value-title">Excellence</h3>
+                <p class="value-desc">We pursue perfection in every detail, from the thread count of our linens to the
+                    presentation of each dish.</p>
+            </div>
+
+            <div class="value-card">
+                <div class="value-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path
+                            d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+                    </svg>
+                </div>
+                <h3 class="value-title">Hospitality</h3>
+                <p class="value-desc">Genuine warmth and care define our approach. Every guest is welcomed as family and
+                    treated with individual attention.</p>
+            </div>
+
+            <div class="value-card">
+                <div class="value-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <circle cx="12" cy="12" r="10" />
+                        <line x1="12" y1="8" x2="12" y2="12" />
+                        <line x1="12" y1="16" x2="12.01" y2="16" />
+                    </svg>
+                </div>
+                <h3 class="value-title">Integrity</h3>
+                <p class="value-desc">We operate with transparency and honesty, building trust through ethical practices
+                    and genuine relationships.</p>
+            </div>
+
+            <div class="value-card">
+                <div class="value-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M12 3v18M18.5 8.5L12 15l-6.5-6.5" />
+                    </svg>
+                </div>
+                <h3 class="value-title">Innovation</h3>
+                <p class="value-desc">While honoring our heritage, we embrace new technologies and experiences to exceed
+                    modern expectations.</p>
+            </div>
+
+            <div class="value-card">
+                <div class="value-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                        <circle cx="12" cy="10" r="3" />
+                    </svg>
+                </div>
+                <h3 class="value-title">Community</h3>
+                <p class="value-desc">We are committed to supporting our local community through sustainable practices
+                    and meaningful partnerships.</p>
+            </div>
+
+            <div class="value-card">
+                <div class="value-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                    </svg>
+                </div>
+                <h3 class="value-title">Privacy</h3>
+                <p class="value-desc">Discretion is paramount. Our guests' privacy and security are protected with the
+                    utmost care.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="cta-section">
+        <div class="cta-decoration cta-decoration-1"></div>
+        <div class="cta-decoration cta-decoration-2"></div>
+        <div class="cta-content">
+            <h2 class="cta-title font-display">Experience Our Legacy</h2>
+            <p class="cta-desc">
+                Join us at The Grand Meridian and become part of a century-long tradition of excellence. Book your stay
+                or reserve a table for an unforgettable experience.
+            </p>
+            <div class="cta-buttons">
+                <a href="booking.html" class="btn btn-primary">Book Your Stay</a>
+                <a href="dining.html" class="btn btn-secondary">Reserve a Table</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div>
+                <p class="footer-brand"><span>The Grand</span> Meridian</p>
+                <p class="footer-text">Experience unparalleled luxury in the heart of the city. A century of excellence,
+                    a lifetime of memories.</p>
+            </div>
+            <div>
+                <h4 class="footer-title">Explore</h4>
+                <ul class="footer-links">
+                    <li><a href="room.html">Rooms & Suites</a></li>
+                    <li><a href="dining.html">Fine Dining</a></li>
+                    <li><a href="gallery.html">Gallery</a></li>
+                    <li><a href="event.html">Events</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="footer-title">Hotel</h4>
+                <ul class="footer-links">
+                    <li><a href="about.html">Our Story</a></li>
+                    <li><a href="#">Careers</a></li>
+                    <li><a href="#">Press</a></li>
+                    <li><a href="#">Sustainability</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="footer-title">Contact</h4>
+                <ul class="footer-links">
+                    <li><a href="tel:+1234567890">+1 (234) 567-890</a></li>
+                    <li><a href="mailto:info@grandmeridian.com">info@grandmeridian.com</a></li>
+                    <li>123 Luxury Avenue, NY</li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2024 The Grand Meridian. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Navigation Scroll Effect
+        const nav = document.getElementById('nav');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                nav.classList.add('scrolled');
+            } else {
+                nav.classList.remove('scrolled');
+            }
+        });
+
+        // Intersection Observer for Animations
+        const observerOptions = {
+            threshold: 0.15,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const delay = entry.target.getAttribute('data-delay');
+                    if (delay) {
+                        setTimeout(() => {
+                            entry.target.classList.add('visible');
+                        }, parseInt(delay));
+                    } else {
+                        entry.target.classList.add('visible');
+                    }
+                }
+            });
+        }, observerOptions);
+
+        // Observe all animated elements
+        document.querySelectorAll('.stat-card, .timeline-item, .team-card, .value-card, .story-content, .story-visual').forEach(el => {
+            observer.observe(el);
+        });
+    </script>
+</body>
+
+</html>

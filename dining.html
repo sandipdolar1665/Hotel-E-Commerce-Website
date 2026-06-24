@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fine Dining | The Grand Meridian</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0a0b;
+      --bg-elevated: #141416;
+      --fg: #faf9f7;
+      --muted: #8a8a8d;
+      --accent: #c9a227;
+      --accent-dim: #a68520;
+      --card: rgba(20, 20, 22, 0.8);
+      --border: rgba(201, 162, 39, 0.15);
+      --glass: rgba(255, 255, 255, 0.03);
+      --success: #22c55e;
+      --danger: #ef4444;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .font-display {
+      font-family: 'Playfair Display', serif;
+    }
+
+    /* Background */
+    .bg-atmosphere {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background: radial-gradient(ellipse 80% 50% at 50% -20%, rgba(201, 162, 39, 0.08) 0%, transparent 60%), linear-gradient(180deg, var(--bg) 0%, #0f0f11 100%);
+    }
+
+    .bg-noise {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      opacity: 0.3;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+      pointer-events: none;
+    }
+
+    /* Navigation */
+    .nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      padding: 1.5rem 2rem;
+      background: linear-gradient(180deg, var(--bg) 0%, transparent 100%);
+      transition: all 0.4s ease;
+    }
+
+    .nav.scrolled {
+      background: rgba(10, 10, 11, 0.95);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-link {
+      position: relative;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      transition: color 0.3s ease;
+    }
+
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 0;
+      width: 0;
+      height: 1px;
+      background: var(--accent);
+      transition: width 0.3s ease;
+    }
+
+    .nav-link:hover,
+    .nav-link.active {
+      color: var(--fg);
+    }
+
+    .nav-link:hover::after,
+    .nav-link.active::after {
+      width: 100%;
+    }
+
+    /* Animations */
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes float {
+
+      0%,
+      100% {
+        transform: translateY(0) rotate(0deg);
+      }
+
+      50% {
+        transform: translateY(-10px) rotate(2deg);
+      }
+    }
+
+    /* Hero */
+    .hero {
+      min-height: 70vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8rem 2rem 4rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-decoration {
+      position: absolute;
+      border-radius: 50%;
+      border: 1px solid rgba(201, 162, 39, 0.1);
+      pointer-events: none;
+    }
+
+    .hero-decoration-1 {
+      width: 600px;
+      height: 600px;
+      top: -200px;
+      right: -200px;
+      animation: float 20s ease-in-out infinite;
+    }
+
+    .hero-decoration-2 {
+      width: 400px;
+      height: 400px;
+      bottom: -100px;
+      left: -100px;
+      animation: float 15s ease-in-out infinite reverse;
+    }
+
+    .hero-content {
+      text-align: center;
+      max-width: 900px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 1.5rem;
+      opacity: 0;
+      animation: fadeUp 0.8s ease 0.2s forwards;
+    }
+
+    .hero-title {
+      font-size: clamp(3rem, 8vw, 6rem);
+      line-height: 1;
+      letter-spacing: -0.02em;
+      margin-bottom: 1.5rem;
+      opacity: 0;
+      animation: fadeUp 0.8s ease 0.4s forwards;
+    }
+
+    .hero-title span {
+      display: block;
+      font-style: italic;
+      color: var(--accent);
+    }
+
+    .hero-subtitle {
+      font-size: 1.125rem;
+      color: var(--muted);
+      max-width: 600px;
+      margin: 0 auto 2rem;
+      line-height: 1.7;
+      opacity: 0;
+      animation: fadeUp 0.8s ease 0.6s forwards;
+    }
+
+    .hero-cta {
+      opacity: 0;
+      animation: fadeUp 0.8s ease 0.8s forwards;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 1rem 2rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border: none;
+      text-decoration: none;
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--bg);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-dim);
+      transform: translateY(-2px);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--fg);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 0.5rem;
+    }
+
+    .btn-ghost:hover {
+      color: var(--fg);
+    }
+
+    .add-to-cart-btn {
+      background: rgba(201, 162, 39, 0.1);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      padding: 0.5rem 1rem;
+      font-size: 0.8rem;
+      border-radius: 6px;
+      transition: all 0.3s ease;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    .add-to-cart-btn:hover {
+      background: var(--accent);
+      color: var(--bg);
+    }
+
+    .add-to-cart-btn.added {
+      background: var(--success);
+      border-color: var(--success);
+      color: white;
+    }
+
+    /* Section */
+    .section {
+      padding: 6rem 2rem;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .section-header {
+      text-align: center;
+      margin-bottom: 4rem;
+    }
+
+    .section-eyebrow {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 1rem;
+      display: block;
+    }
+
+    .section-title {
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 400;
+      margin-bottom: 1rem;
+    }
+
+    .section-desc {
+      color: var(--muted);
+      max-width: 600px;
+      margin: 0 auto;
+      line-height: 1.7;
+    }
+
+    /* Menu Grid & Items */
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .menu-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: all 0.3s ease;
+      opacity: 0;
+      transform: translateY(20px);
+    }
+
+    .menu-item.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .menu-item:hover {
+      border-color: var(--accent);
+      transform: translateY(-4px);
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Real Image Container */
+    .menu-item-img-container {
+      height: 220px;
+      width: 100%;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .menu-item-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.7s ease;
+    }
+
+    .menu-item:hover .menu-item-img {
+      transform: scale(1.1);
+    }
+
+    .menu-item-content {
+      padding: 1.5rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .menu-item-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 0.5rem;
+    }
+
+    .menu-item-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.25rem;
+    }
+
+    .menu-item-price {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.25rem;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .menu-item-desc {
+      font-size: 0.85rem;
+      color: var(--muted);
+      line-height: 1.5;
+      margin-bottom: 1rem;
+      flex: 1;
+    }
+
+    .menu-item-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: auto;
+      border-top: 1px solid var(--border);
+      padding-top: 1rem;
+    }
+
+    .quantity-control {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      background: var(--glass);
+      border-radius: 6px;
+      padding: 0.25rem;
+    }
+
+    .qty-btn {
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border: none;
+      color: var(--fg);
+      cursor: pointer;
+      border-radius: 4px;
+      transition: all 0.2s;
+    }
+
+    .qty-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .qty-val {
+      font-weight: 600;
+      min-width: 20px;
+      text-align: center;
+    }
+
+    /* Floating Cart Widget */
+    .cart-widget {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      z-index: 90;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 50px;
+      padding: 0.75rem 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      box-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.5);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      opacity: 0;
+      transform: translateY(20px);
+      pointer-events: none;
+    }
+
+    .cart-widget.visible {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .cart-widget:hover {
+      border-color: var(--accent);
+      transform: scale(1.02);
+    }
+
+    .cart-icon {
+      position: relative;
+      color: var(--accent);
+    }
+
+    .cart-count {
+      position: absolute;
+      top: -8px;
+      right: -8px;
+      background: var(--accent);
+      color: var(--bg);
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      font-size: 0.65rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cart-total {
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(8px);
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s ease;
+    }
+
+    .modal-overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      width: 90%;
+      max-width: 500px;
+      max-height: 85vh;
+      overflow: hidden;
+      transform: scale(0.9);
+      transition: transform 0.3s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .modal-overlay.active .modal {
+      transform: scale(1);
+    }
+
+    .modal-header {
+      padding: 1.5rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem;
+    }
+
+    .modal-body {
+      padding: 1.5rem;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .modal-footer {
+      padding: 1.5rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .cart-item:last-child {
+      border-bottom: none;
+    }
+
+    .cart-item-info h4 {
+      font-size: 1rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .cart-item-info p {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .cart-item-price {
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .remove-btn {
+      background: none;
+      border: none;
+      color: var(--danger);
+      cursor: pointer;
+      padding: 0.25rem;
+      opacity: 0.6;
+      transition: opacity 0.2s;
+    }
+
+    .remove-btn:hover {
+      opacity: 1;
+    }
+
+    /* Reservation Section */
+    .reservation-section {
+      background: var(--bg-elevated);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 6rem 2rem;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      margin-bottom: 0.75rem;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 1rem;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--fg);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.95rem;
+      transition: all 0.3s ease;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: rgba(201, 162, 39, 0.05);
+    }
+
+    /* Footer */
+    .footer {
+      background: var(--bg);
+      padding: 4rem 2rem 2rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .footer-content {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 2fr repeat(3, 1fr);
+      gap: 3rem;
+    }
+
+    .footer-brand {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .footer-brand span {
+      color: var(--accent);
+    }
+
+    .footer-text {
+      color: var(--muted);
+      font-size: 0.875rem;
+      line-height: 1.7;
+      max-width: 300px;
+    }
+
+    .footer-title {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 1.25rem;
+      color: var(--fg);
+    }
+
+    .footer-links {
+      list-style: none;
+    }
+
+    .footer-links li {
+      margin-bottom: 0.75rem;
+    }
+
+    .footer-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.875rem;
+      transition: color 0.3s ease;
+    }
+
+    .footer-links a:hover {
+      color: var(--accent);
+    }
+
+    .footer-bottom {
+      max-width: 1200px;
+      margin: 3rem auto 0;
+      padding-top: 2rem;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .nav {
+        padding: 1rem;
+      }
+
+      .nav-links {
+        display: none;
+      }
+
+      .hero {
+        padding: 6rem 1.5rem 3rem;
+        min-height: 60vh;
+      }
+
+      .section {
+        padding: 4rem 1rem;
+      }
+
+      .footer-content {
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+      }
+
+      .cart-widget {
+        bottom: 1rem;
+        right: 1rem;
+      }
+
+      .hero-decoration {
+        display: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="bg-atmosphere"></div>
+  <div class="bg-noise"></div>
+
+  <!-- Navigation -->
+  <nav class="nav" id="nav">
+    <div class="flex items-center justify-between max-w-7xl mx-auto">
+      <a href="index.html" class="font-display text-xl tracking-wide">
+        <span class="text-[var(--accent)]">The Grand</span> Meridian
+      </a>
+      <div class="hidden md:flex items-center gap-8 nav-links">
+        <a href="index.html">Home</a>
+        <a href="room.html">Rooms</a>
+        <a href="about.html">About us</a>
+        <a href="dining.html" class="active">Dining</a>
+        <a href="events.html">Event</a>
+        <a href="gallary.html">Gallery</a>
+        <a href="contact.html">Contact us</a>
+      </div>
+      <button class="btn btn-primary hidden md:inline-flex" style="padding: 0.75rem 1.5rem; flex: none;"
+        onclick="openCartModal()">
+        View Cart
+      </button>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-decoration hero-decoration-1"></div>
+    <div class="hero-decoration hero-decoration-2"></div>
+    <div class="hero-content">
+      <span class="hero-eyebrow">Culinary Excellence</span>
+      <h1 class="hero-title font-display">A Journey for Your <span>Palate</span></h1>
+      <p class="hero-subtitle">Explore our curated menu of signature dishes. Order online for in-room dining or reserve
+        a table for an unforgettable experience.</p>
+      <div class="hero-cta">
+        <a href="#menu" class="btn btn-primary">View Menu</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Menu Section -->
+  <section class="section" id="menu">
+    <div class="section-header">
+      <span class="section-eyebrow">Gourmet Selection</span>
+      <h2 class="section-title font-display">Signature Dishes</h2>
+      <p class="section-desc">Each dish is crafted with the finest ingredients. Add items to your order for in-room
+        dining or takeaway.</p>
+    </div>
+    <div class="menu-grid" id="menuGrid"></div>
+  </section>
+
+  <!-- Reservation Section -->
+  <section class="reservation-section" id="reservation">
+    <div class="max-w-4xl mx-auto">
+      <div class="section-header">
+        <span class="section-eyebrow">Book Your Table</span>
+        <h2 class="section-title font-display">Make a Reservation</h2>
+        <p class="section-desc">Reserve your spot for an unforgettable dining experience.</p>
+      </div>
+      <form id="reservationForm" class="text-center">
+        <div class="form-grid">
+          <div class="form-group text-left">
+            <label for="resName">Full Name</label>
+            <input type="text" id="resName" class="form-control" placeholder="John Doe" required>
+          </div>
+          <div class="form-group text-left">
+            <label for="resEmail">Email</label>
+            <input type="email" id="resEmail" class="form-control" placeholder="john@example.com" required>
+          </div>
+          <div class="form-group text-left">
+            <label for="resDate">Date</label>
+            <input type="date" id="resDate" class="form-control" required>
+          </div>
+          <div class="form-group text-left">
+            <label for="resTime">Time</label>
+            <select id="resTime" class="form-control" required>
+              <option value="" disabled selected>Select time</option>
+              <option value="18:00">6:00 PM</option>
+              <option value="19:00">7:00 PM</option>
+              <option value="20:00">8:00 PM</option>
+              <option value="21:00">9:00 PM</option>
+            </select>
+          </div>
+          <div class="form-group text-left">
+            <label for="resGuests">Guests</label>
+            <select id="resGuests" class="form-control" required>
+              <option value="2" selected>2 Guests</option>
+              <option value="3">3 Guests</option>
+              <option value="4">4 Guests</option>
+              <option value="5">5+ Guests</option>
+            </select>
+          </div>
+          <div class="form-group text-left">
+            <label for="resPhone">Phone</label>
+            <input type="tel" id="resPhone" class="form-control" placeholder="+1 234 567 8900" required>
+          </div>
+        </div>
+       <a href="reservation.html" class="btn btn-primary" style="padding: 1rem 3rem; display:inline-block;">
+  Confirm Reservation
+</a>
+      </form>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-content">
+      <div>
+        <p class="footer-brand"><span>The Grand</span> Meridian</p>
+        <p class="footer-text">Experience unparalleled luxury in the heart of the city.</p>
+      </div>
+      <div>
+        <h4 class="footer-title">Dining</h4>
+        <ul class="footer-links">
+          <li><a href="#">Lumière</a></li>
+          <li><a href="#">Ember & Oak</a></li>
+          <li><a href="#">Azure Terrace</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="footer-title">Hotel</h4>
+        <ul class="footer-links">
+          <li><a href="room.html">Rooms & Suites</a></li>
+          <li><a href="events.html">Events</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="footer-title">Contact</h4>
+        <ul class="footer-links">
+          <li><a href="tel:+1234567890">+1 (234) 567-890</a></li>
+          <li><a href="#">123 Luxury Avenue</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2024 The Grand Meridian. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <!-- Floating Cart Widget -->
+  <div class="cart-widget" id="cartWidget" onclick="openCartModal()">
+    <div class="cart-icon">
+      <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="9" cy="21" r="1" />
+        <circle cx="20" cy="21" r="1" />
+        <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+      </svg>
+      <span class="cart-count" id="cartCount">0</span>
+    </div>
+    <span class="cart-total">$<span id="cartTotalPrice">0</span></span>
+  </div>
+
+  <!-- Cart Modal -->
+  <div class="modal-overlay" id="cartModalOverlay">
+    <div class="modal" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <h3 class="modal-title">Your Order</h3>
+        <button class="btn-ghost" onclick="closeCartModal()" aria-label="Close modal">
+          <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body" id="cartItemsContainer"></div>
+      <div class="modal-footer">
+        <div class="flex justify-between items-center mb-4">
+          <span style="color: var(--muted);">Subtotal</span>
+          <span style="font-size: 1.25rem; font-weight: 600; color: var(--accent);">$<span
+              id="modalTotal">0</span></span>
+        </div>
+        <button class="btn btn-primary w-full" id="checkoutBtn" onclick="checkout()">Proceed to Checkout</button>
+        <button class="btn btn-secondary w-full mt-2" onclick="closeCartModal()">Continue Browsing</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ============================================
+    // DATA (WITH REAL IMAGES)
+    // ============================================
+    const menuItems = [
+      {
+        id: 1,
+        name: 'Chef Special Sizzler',
+        desc: 'Hand-cut wagyu, quail egg yolk, truffle aioli, micro shiso, crispy wonton.',
+        price: 85,
+        img: 'https://maharajaroyaldining.com/wp-content/uploads/2024/03/Chinese-Sizzler-3.webp'
+      },
+      {
+        id: 2,
+        name: 'Seared Hokkaido Scallop',
+        desc: 'Cauliflower velouté, golden raisin, caper brown butter, cauliflower pearls.',
+        price: 62,
+        img: 'https://shun-gate.com/wp-content/uploads/2021/05/pic_1_-10.jpg'
+      },
+      {
+        id: 3,
+        name: 'paneer veg sizzler',
+        desc: '45-day aged prime ribeye, bone marrow, charred shallot, red wine jus.',
+        price: 145,
+        img: 'https://i.pinimg.com/736x/99/f1/ca/99f1ca2f24a45057a598f462283d1bf5.jpg'
+      },
+      {
+        id: 4,
+        name: 'Garden Vegetable Risotto',
+        desc: 'Seasonal organic vegetables, truffle oil, parmesan crisp, fresh herbs.',
+        price: 38,
+        img: 'https://twokooksinthekitchen.com/wp-content/uploads/2023/07/instant-pot-risotto-grilled-veg-800x800.jpg'
+      },
+      {
+        id: 5,
+        name: 'italian sizzler',
+        desc: 'Maine lobster, cognac cream, gruyère gratin, fresh herbs.',
+        price: 120,
+        img: 'https://images.jdmagicbox.com/comp/mangalore/g6/0824px824.x824.160707082912.r3g6/catalogue/kobe-sizzler-balmatta-mangalore-continental-restaurants-zzwppukk8d.jpeg'
+      },
+      {
+        id: 6,
+        name: 'Valrhona Chocolate Soufflé',
+        desc: 'Dark chocolate soufflé, vanilla cream, gold leaf, raspberry coulis.',
+        price: 32,
+        img: 'https://images.unsplash.com/photo-1541783245831-57d6fb0926d3?q=80&w=800&auto=format&fit=crop'
+      }
+    ];
+
+    let cart = [];
+    let menuGrid, cartWidget, cartCountEl, cartTotalPriceEl, cartModalOverlay, cartItemsContainer, modalTotalEl, nav, checkoutBtn;
+
+    document.addEventListener('DOMContentLoaded', function () {
+      menuGrid = document.getElementById('menuGrid');
+      cartWidget = document.getElementById('cartWidget');
+      cartCountEl = document.getElementById('cartCount');
+      cartTotalPriceEl = document.getElementById('cartTotalPrice');
+      cartModalOverlay = document.getElementById('cartModalOverlay');
+      cartItemsContainer = document.getElementById('cartItemsContainer');
+      modalTotalEl = document.getElementById('modalTotal');
+      nav = document.getElementById('nav');
+      checkoutBtn = document.getElementById('checkoutBtn');
+
+      renderMenu();
+      renderCart();
+
+      const today = new Date().toISOString().split('T')[0];
+      const resDateInput = document.getElementById('resDate');
+      if (resDateInput) { resDateInput.setAttribute('min', today); resDateInput.value = today; }
+
+      if (cartModalOverlay) { cartModalOverlay.addEventListener('click', function (e) { if (e.target === cartModalOverlay) closeCartModal(); }); }
+
+      const resForm = document.getElementById('reservationForm');
+      if (resForm) {
+        resForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+
+          // Save to dining orders for Admin Panel
+          let existingOrders = JSON.parse(localStorage.getItem("meridian_dining_orders")) || [];
+          const newRes = {
+            id: Date.now(),
+            confNum: 'RES-' + Math.random().toString(36).substr(2, 5).toUpperCase(),
+            guest: document.getElementById('resName').value,
+            email: document.getElementById('resEmail').value,
+            date: document.getElementById('resDate').value,
+            time: document.getElementById('resTime').value,
+            items: [], // Empty for reservations
+            total: "Reservation",
+            status: "Reserved",
+            timestamp: new Date().toLocaleString()
+          };
+          existingOrders.push(newRes);
+          localStorage.setItem("meridian_dining_orders", JSON.stringify(existingOrders));
+
+          alert('Reservation Confirmed!\n\nA confirmation email has been sent.');
+          this.reset();
+          document.getElementById('resDate').value = today;
+        });
+      }
+
+      window.addEventListener('scroll', function () { if (window.pageYOffset > 50) nav.classList.add('scrolled'); else nav.classList.remove('scrolled'); });
+    });
+
+    function renderMenu() {
+      if (!menuGrid) return;
+      menuGrid.innerHTML = menuItems.map((item, index) => `
+        <article class="menu-item" style="transition-delay: ${index * 0.05}s;" data-id="${item.id}">
+          <div class="menu-item-img-container">
+            <img src="${item.img}" alt="${item.name}" class="menu-item-img" loading="lazy">
+          </div>
+          <div class="menu-item-content">
+            <div class="menu-item-header">
+              <h3 class="menu-item-title">${item.name}</h3>
+              <span class="menu-item-price">$${item.price}</span>
+            </div>
+            <p class="menu-item-desc">${item.desc}</p>
+            <div class="menu-item-footer">
+              <div class="quantity-control">
+                <button class="qty-btn" onclick="updateQuantity(${item.id}, -1)" aria-label="Decrease quantity">
+                  <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7h10"/></svg>
+                </button>
+                <span class="qty-val" id="qty-${item.id}">1</span>
+                <button class="qty-btn" onclick="updateQuantity(${item.id}, 1)" aria-label="Increase quantity">
+                  <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 2v10M2 7h10"/></svg>
+                </button>
+              </div>
+              <button class="add-to-cart-btn" id="add-btn-${item.id}" onclick="addToCart(${item.id})">Add to Order</button>
+            </div>
+          </div>
+        </article>
+      `).join('');
+      setupObserver();
+    }
+
+    function renderCart() {
+      if (!cartWidget || !cartCountEl || !cartTotalPriceEl || !cartItemsContainer || !modalTotalEl || !checkoutBtn) return;
+      const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
+      const totalPrice = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+      cartCountEl.textContent = totalItems;
+      cartTotalPriceEl.textContent = totalPrice;
+      modalTotalEl.textContent = totalPrice;
+      if (totalItems > 0) cartWidget.classList.add('visible'); else cartWidget.classList.remove('visible');
+      if (cart.length === 0) {
+        cartItemsContainer.innerHTML = `<div style="text-align: center; padding: 2rem; color: var(--muted);"><p>Your cart is empty.</p></div>`;
+        checkoutBtn.style.display = 'none';
+      } else {
+        checkoutBtn.style.display = 'flex';
+        cartItemsContainer.innerHTML = cart.map(item => `
+          <div class="cart-item">
+            <div class="cart-item-info"><h4>${item.name}</h4><p>Qty: ${item.qty} × $${item.price}</p></div>
+            <div style="display: flex; align-items: center; gap: 1rem;">
+              <span class="cart-item-price">$${item.qty * item.price}</span>
+              <button class="remove-btn" onclick="removeFromCart(${item.id})" aria-label="Remove item">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+              </button>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function updateQuantity(id, change) {
+      const qtyEl = document.getElementById(`qty-${id}`);
+      if (!qtyEl) return;
+      let val = parseInt(qtyEl.textContent) + change;
+      if (val < 1) val = 1; if (val > 10) val = 10;
+      qtyEl.textContent = val;
+    }
+
+    function addToCart(id) {
+      const item = menuItems.find(m => m.id === id);
+      const qtyEl = document.getElementById(`qty-${id}`);
+      const btn = document.getElementById(`add-btn-${id}`);
+      if (!item || !qtyEl || !btn) return;
+      const qty = parseInt(qtyEl.textContent);
+      const existingItem = cart.find(c => c.id === id);
+      if (existingItem) existingItem.qty += qty;
+      else cart.push({ id: item.id, name: item.name, price: item.price, qty: qty });
+      btn.textContent = 'Added'; btn.classList.add('added');
+      setTimeout(() => { btn.textContent = 'Add to Order'; btn.classList.remove('added'); qtyEl.textContent = '1'; }, 1500);
+      renderCart();
+    }
+
+    function removeFromCart(id) { cart = cart.filter(item => item.id !== id); renderCart(); }
+
+    function openCartModal() { if (!cartModalOverlay) return; cartModalOverlay.classList.add('active'); document.body.style.overflow = 'hidden'; }
+    function closeCartModal() { if (!cartModalOverlay) return; cartModalOverlay.classList.remove('active'); document.body.style.overflow = ''; }
+
+    function checkout() {
+      // Save cart to localStorage for the checkout page
+      localStorage.setItem("meridian_dining_cart", JSON.stringify(cart));
+      // Redirect to checkout
+      window.location.href = "dining-payment.html";
+    }
+
+    function setupObserver() {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('visible'); });
+      }, { threshold: 0.1, rootMargin: '0px' });
+      document.querySelectorAll('.menu-item').forEach(el => observer.observe(el));
+    }
+  </script>
+</body>
+
+</html>

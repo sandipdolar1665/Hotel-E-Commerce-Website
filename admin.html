@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel | The Grand Meridian</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --bg: #0a0a0b;
+      --bg-elevated: #141416;
+      --fg: #faf9f7;
+      --muted: #8a8a8d;
+      --accent: #c9a227;
+      --accent-dim: #a68520;
+      --accent-glow: rgba(201, 162, 39, 0.15);
+      --card: rgba(20, 20, 22, 0.95);
+      --border: rgba(201, 162, 39, 0.15);
+      --danger: #ef4444;
+      --success: #22c55e;
+      --info: #3b82f6;
+      --purple: #8b5cf6;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--fg);
+      min-height: 100vh;
+      display: flex;
+      overflow-x: hidden;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--bg);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--accent-dim);
+      border-radius: 3px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--accent);
+    }
+
+    .sidebar {
+      width: 260px;
+      height: 100vh;
+      background: var(--bg-elevated);
+      position: fixed;
+      left: 0;
+      top: 0;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      z-index: 100;
+      transition: transform 0.3s ease;
+    }
+
+    .main-content {
+      margin-left: 260px;
+      flex: 1;
+      padding: 2rem;
+      width: 100%;
+      background: radial-gradient(circle at top right, rgba(40, 40, 40, 0.2), var(--bg));
+      min-height: 100vh;
+    }
+
+    .brand {
+      padding: 1.5rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.2rem;
+      color: var(--fg);
+      letter-spacing: 0.5px;
+    }
+
+    .brand span {
+      color: var(--accent);
+    }
+
+    .nav-menu {
+      flex: 1;
+      padding: 1.5rem 0;
+      overflow-y: auto;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      padding: 0.9rem 1.5rem;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border-left: 3px solid transparent;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .nav-item:hover,
+    .nav-item.active {
+      background: var(--accent-glow);
+      color: var(--fg);
+      border-left-color: var(--accent);
+    }
+
+    .nav-item i {
+      width: 20px;
+      margin-right: 12px;
+      font-size: 1rem;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+      border-color: var(--accent);
+    }
+
+    .stat-card h3 {
+      font-size: 0.85rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+      letter-spacing: 0.05em;
+    }
+
+    .stat-card .value {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.2rem;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .stat-card i {
+      position: absolute;
+      right: 1.5rem;
+      bottom: 1rem;
+      font-size: 4rem;
+      opacity: 0.05;
+      color: var(--fg);
+    }
+
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+    }
+
+    .page-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.8rem;
+      background: linear-gradient(90deg, var(--fg), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .data-section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .section-title {
+      font-size: 1.1rem;
+      margin-bottom: 1.25rem;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .section-title::before {
+      content: '';
+      width: 4px;
+      height: 16px;
+      background: var(--accent);
+      border-radius: 2px;
+      display: block;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 800px;
+    }
+
+    th,
+    td {
+      padding: 14px 16px;
+      text-align: left;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    th {
+      background: rgba(0, 0, 0, 0.2);
+      color: var(--muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
+    }
+
+    td {
+      color: var(--fg);
+      font-size: 0.9rem;
+    }
+
+    tr:hover td {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .badge {
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .badge-pending {
+      background: rgba(234, 179, 8, 0.15);
+      color: #facc15;
+    }
+
+    .badge-confirmed {
+      background: rgba(59, 130, 246, 0.15);
+      color: #60a5fa;
+    }
+
+    .badge-checkedin {
+      background: rgba(34, 197, 94, 0.15);
+      color: #4ade80;
+    }
+
+    .badge-checkedout {
+      background: rgba(139, 92, 246, 0.15);
+      color: #a78bfa;
+    }
+
+    .btn {
+      padding: 10px 18px;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: all 0.25s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      text-decoration: none;
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-dim));
+      color: var(--bg);
+      box-shadow: 0 4px 15px rgba(201, 162, 39, 0.2);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-dim);
+      transform: translateY(-2px);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--fg);
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(201, 162, 39, 0.05);
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.1);
+      color: #f87171;
+    }
+
+    .btn-danger:hover {
+      background: #ef4444;
+      color: white;
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 0.75rem;
+    }
+
+    .form-group {
+      margin-bottom: 1.25rem;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 0.5rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--fg);
+      font-size: 0.95rem;
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(4px);
+      z-index: 200;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .modal-overlay.active {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .modal {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: 90%;
+      max-width: 500px;
+      padding: 2rem;
+      transform: translateY(20px) scale(0.95);
+      transition: transform 0.3s ease;
+    }
+
+    .modal-overlay.active .modal {
+      transform: translateY(0) scale(1);
+    }
+
+    .login-screen {
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: radial-gradient(circle at top, #1a1a1c, var(--bg));
+    }
+
+    .login-box {
+      background: var(--card);
+      padding: 2.5rem;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 400px;
+      border: 1px solid var(--border);
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.5);
+    }
+
+    .login-title {
+      font-family: 'Playfair Display', serif;
+      text-align: center;
+      margin-bottom: 1.5rem;
+      font-size: 1.8rem;
+    }
+
+    @media (max-width: 900px) {
+      .sidebar {
+        transform: translateX(-100%);
+        z-index: 200;
+        box-shadow: 5px 0 20px rgba(0, 0, 0, 0.5);
+      }
+
+      .sidebar.active {
+        transform: translateX(0);
+      }
+
+      .main-content {
+        margin-left: 0;
+        padding: 1.5rem;
+      }
+
+      .toggle-btn {
+        display: flex !important;
+      }
+    }
+
+    .toggle-btn {
+      display: none;
+      position: fixed;
+      top: 1rem;
+      left: 1rem;
+      z-index: 150;
+      background: var(--accent);
+      color: var(--bg);
+      border: none;
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Login Screen -->
+  <div class="login-screen" id="loginScreen">
+    <div class="login-box">
+      <h2 class="login-title"><span style="color: var(--accent)">The Grand</span> Meridian</h2>
+      <p style="text-align: center; color: var(--muted); margin-bottom: 2rem;">Administration Portal</p>
+      <div class="form-group"><input type="text" id="loginUser" class="form-control" placeholder="Username"></div>
+      <div class="form-group"><input type="password" id="loginPass" class="form-control" placeholder="Password"></div>
+      <button class="btn btn-primary" style="width: 100%; padding: 12px;" onclick="login()">Login</button>
+      <p style="text-align: center; color: #666; font-size: 0.8rem; margin-top: 1rem;">Admin: admin / admin123</p>
+      <p id="loginErr" style="color: var(--danger); text-align: center; margin-top: 1rem; display: none;">Invalid
+        credentials</p>
+    </div>
+  </div>
+
+  <!-- App Container -->
+  <div id="app" style="display: none; width: 100%; height: 100vh;">
+    <button class="toggle-btn" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <i class="fas fa-gem" style="color: var(--accent);"></i>
+        <h1><span>The Grand</span> Meridian</h1>
+      </div>
+      <nav class="nav-menu">
+        <a class="nav-item active" onclick="showPage('dashboard')"><i class="fas fa-th-large"></i> Dashboard</a>
+        <a class="nav-item" onclick="showPage('rooms')"><i class="fas fa-bed"></i> Rooms & Suites</a>
+        <a class="nav-item" onclick="showPage('bookings')"><i class="fas fa-calendar-check"></i> Bookings</a>
+        <a class="nav-item" onclick="showPage('messages')"><i class="fas fa-envelope"></i> Messages</a>
+        <a class="nav-item" onclick="showPage('history')"><i class="fas fa-history"></i> Activity Log</a>
+      </nav>
+      <div style="padding: 1.5rem; border-top: 1px solid var(--border);">
+        <button class="btn btn-ghost" style="width: 100%;" onclick="logout()"><i class="fas fa-sign-out-alt"></i>
+          Logout</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Dashboard Page -->
+      <section id="page-dashboard">
+        <div class="page-header">
+          <h2 class="page-title">Dashboard Overview</h2>
+          <span style="color: var(--muted);">Welcome back, Admin</span>
+        </div>
+        <div class="stats-grid" id="dashStats"></div>
+
+        <div class="data-section">
+          <h3 class="section-title">Recent Bookings</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Guest</th>
+                  <th>Room</th>
+                  <th>Check In</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="recentBookingsTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Rooms Page -->
+      <section id="page-rooms" style="display: none;">
+        <div class="page-header">
+          <h2 class="page-title">Room Management</h2>
+          <button class="btn btn-primary" onclick="openModal('addRoom')"><i class="fas fa-plus"></i> Add New
+            Room</button>
+        </div>
+        <div class="data-section">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Image</th>
+                  <th>Name</th>
+                  <th>Category</th>
+                  <th>Price/Night</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="roomsTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Bookings Page -->
+      <section id="page-bookings" style="display: none;">
+        <div class="page-header">
+          <h2 class="page-title">Reservations</h2>
+        </div>
+        <div class="data-section">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Guest Name</th>
+                  <th>Contact</th>
+                  <th>Room</th>
+                  <th>Dates</th>
+                  <th>Total</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="bookingsTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Messages Page -->
+      <section id="page-messages" style="display: none;">
+        <div class="page-header">
+          <h2 class="page-title">Guest Messages</h2>
+        </div>
+        <div class="data-section">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Subject</th>
+                  <th>Date</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="messagesTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- History Page -->
+      <section id="page-history" style="display: none;">
+        <div class="page-header">
+          <h2 class="page-title">System Activity</h2>
+        </div>
+        <div class="data-section">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Action</th>
+                  <th>Details</th>
+                  <th>Time</th>
+                </tr>
+              </thead>
+              <tbody id="historyTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Add Room Modal -->
+  <div class="modal-overlay" id="addRoomModal">
+    <div class="modal">
+      <h2 style="font-family: 'Playfair Display'; margin-bottom: 1.5rem; color: var(--accent);">Add New Room/Suite</h2>
+      <form onsubmit="saveRoom(event)">
+        <div class="form-group"><label>Room Name</label><input type="text" id="roomName" class="form-control"
+            placeholder="e.g. Deluxe Ocean View" required></div>
+        <div class="form-group">
+          <label>Category</label>
+          <select id="roomCat" class="form-control">
+            <option value="Deluxe Room">Deluxe Room</option>
+            <option value="Junior Suite">Junior Suite</option>
+            <option value="Grand Suite">Grand Suite</option>
+            <option value="Penthouse">Penthouse</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Price ($)</label><input type="number" id="roomPrice" class="form-control"
+            placeholder="450" required></div>
+        <div class="form-group"><label>Image URL</label><input type="text" id="roomImg" class="form-control"
+            placeholder="https://..." required></div>
+        <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+          <button type="button" class="btn btn-ghost" style="flex:1" onclick="closeModal('addRoom')">Cancel</button>
+          <button type="submit" class="btn btn-primary" style="flex:1">Save Room</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- View Message Modal -->
+  <div class="modal-overlay" id="viewMsgModal">
+    <div class="modal">
+      <h2 style="font-family: 'Playfair Display'; margin-bottom: 1rem; color: var(--accent);">Message Details</h2>
+      <p id="msgContent" style="color: var(--fg); line-height: 1.6; margin-bottom: 1.5rem;"></p>
+      <button class="btn btn-ghost" onclick="closeModal('viewMsg')">Close</button>
+    </div>
+  </div>
+
+  <script>
+    // --- DATA STORE ---
+    let rooms = JSON.parse(localStorage.getItem("meridian_rooms")) || [];
+    let bookings = JSON.parse(localStorage.getItem("meridian_bookings")) || [];
+    let messages = JSON.parse(localStorage.getItem("meridian_messages")) || [];
+    let history = JSON.parse(localStorage.getItem("meridian_history")) || [];
+    let isLoggedIn = sessionStorage.getItem("meridian_admin");
+
+    // --- INIT ---
+    window.onload = () => {
+      if (isLoggedIn) showApp();
+      loadDefaultData();
+    };
+
+    function loadDefaultData() {
+      if (rooms.length === 0) {
+        rooms = [
+          { id: 1, name: "Deluxe King Room", cat: "Deluxe Room", price: 450, img: "https://images.unsplash.com/photo-1611892440504-42a792e24d32?w=400", status: "Available" },
+          { id: 2, name: "Grand Meridian Suite", cat: "Grand Suite", price: 1200, img: "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=400", status: "Available" },
+        ];
+        localStorage.setItem("meridian_rooms", JSON.stringify(rooms));
+      }
+      if (bookings.length === 0) {
+        bookings = [
+          { id: 1001, name: "James Doe", email: "james@example.com", phone: "123-456-7890", room: "Grand Meridian Suite", checkin: "2024-08-10", checkout: "2024-08-15", total: "$6,000", status: "Confirmed" }
+        ];
+        localStorage.setItem("meridian_bookings", JSON.stringify(bookings));
+      }
+      if (messages.length === 0) {
+        messages = [
+          { id: 1, name: "Sarah Williams", email: "sarah@test.com", subject: "Inquiry about Spa", msg: "Do you offer couple spa packages on weekends?", date: "2024-08-01" }
+        ];
+        localStorage.setItem("meridian_messages", JSON.stringify(messages));
+      }
+    }
+
+    // --- AUTH ---
+    function login() {
+      const u = document.getElementById('loginUser').value;
+      const p = document.getElementById('loginPass').value;
+      if (u === 'admin' && p === 'admin123') {
+        sessionStorage.setItem("meridian_admin", "true");
+        isLoggedIn = true;
+        showApp();
+      } else {
+        document.getElementById('loginErr').style.display = 'block';
+      }
+    }
+    function logout() {
+      sessionStorage.removeItem("meridian_admin");
+      location.reload();
+    }
+    function showApp() {
+      document.getElementById('loginScreen').style.display = 'none';
+      document.getElementById('app').style.display = 'flex';
+      renderDashboard();
+      renderRooms();
+      renderBookings();
+      renderMessages();
+      renderHistory();
+      addHistory("Admin logged in");
+    }
+
+    // --- NAVIGATION ---
+    function showPage(pageId) {
+      document.querySelectorAll('main > section').forEach(s => s.style.display = 'none');
+      document.getElementById('page-' + pageId).style.display = 'block';
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      event.currentTarget.classList.add('active');
+
+      if (window.innerWidth <= 900) document.getElementById('sidebar').classList.remove('active');
+    }
+    function toggleSidebar() { document.getElementById('sidebar').classList.toggle('active'); }
+
+    // --- DASHBOARD ---
+    function renderDashboard() {
+      const revenue = bookings.reduce((sum, b) => {
+        let val = parseFloat(String(b.total).replace('$', '').replace(',', ''));
+        return sum + (isNaN(val) ? 0 : val);
+      }, 0);
+
+      document.getElementById('dashStats').innerHTML = `
+                <div class="stat-card"><h3>Total Revenue</h3><div class="value">$${revenue.toLocaleString()}</div><i class="fas fa-dollar-sign"></i></div>
+                <div class="stat-card"><h3>Total Bookings</h3><div class="value">${bookings.length}</div><i class="fas fa-calendar-alt"></i></div>
+                <div class="stat-card"><h3>Available Rooms</h3><div class="value">${rooms.filter(r => r.status === 'Available').length}</div><i class="fas fa-door-open"></i></div>
+                <div class="stat-card"><h3>New Messages</h3><div class="value">${messages.length}</div><i class="fas fa-envelope"></i></div>
+            `;
+
+      let tbody = document.getElementById('recentBookingsTable');
+      tbody.innerHTML = bookings.slice(-5).reverse().map(b => `
+                <tr>
+                    <td>#${b.id}</td>
+                    <td>${b.name}</td>
+                    <td>${b.room}</td>
+                    <td>${b.checkin}</td>
+                    <td><span class="badge badge-${b.status.toLowerCase()}">${b.status}</span></td>
+                </tr>
+            `).join('');
+    }
+
+    // --- ROOMS MANAGEMENT ---
+    function renderRooms() {
+      let tbody = document.getElementById('roomsTable');
+      tbody.innerHTML = rooms.map(r => `
+                <tr>
+                    <td><img src="${r.img}" width="60" height="40" style="object-fit:cover; border-radius:4px; background:#222;"></td>
+                    <td style="font-family: 'Playfair Display'">${r.name}</td>
+                    <td>${r.cat}</td>
+                    <td>$${r.price}</td>
+                    <td style="color: ${r.status === 'Available' ? 'var(--success)' : 'var(--danger)'}">${r.status}</td>
+                    <td>
+                        <button class="btn btn-sm btn-ghost" onclick="toggleRoomStatus(${r.id})">
+                            ${r.status === 'Available' ? 'Mark Full' : 'Mark Available'}
+                        </button>
+                        <button class="btn btn-sm btn-danger" onclick="deleteRoom(${r.id})"><i class="fas fa-trash"></i></button>
+                    </td>
+                </tr>
+            `).join('');
+    }
+
+    function toggleRoomStatus(id) {
+      let r = rooms.find(x => x.id === id);
+      if (r) {
+        r.status = r.status === 'Available' ? 'Occupied' : 'Available';
+        localStorage.setItem("meridian_rooms", JSON.stringify(rooms));
+        renderRooms();
+        renderDashboard();
+        addHistory(`Updated status for Room: ${r.name} to ${r.status}`);
+      }
+    }
+
+    function saveRoom(e) {
+      e.preventDefault();
+      let newRoom = {
+        id: Date.now(),
+        name: document.getElementById('roomName').value,
+        cat: document.getElementById('roomCat').value,
+        price: document.getElementById('roomPrice').value,
+        img: document.getElementById('roomImg').value,
+        status: 'Available'
+      };
+      rooms.push(newRoom);
+      localStorage.setItem("meridian_rooms", JSON.stringify(rooms));
+      closeModal('addRoom');
+      renderRooms();
+      renderDashboard();
+      addHistory(`Added new Room: ${newRoom.name}`);
+      alert("Room Added Successfully");
+    }
+
+    function deleteRoom(id) {
+      if (confirm("Are you sure you want to delete this room?")) {
+        let r = rooms.find(x => x.id === id);
+        rooms = rooms.filter(x => x.id !== id);
+        localStorage.setItem("meridian_rooms", JSON.stringify(rooms));
+        renderRooms();
+        renderDashboard();
+        addHistory(`Deleted Room: ${r.name}`);
+      }
+    }
+
+    // --- BOOKINGS MANAGEMENT ---
+    function renderBookings() {
+      let tbody = document.getElementById('bookingsTable');
+      tbody.innerHTML = bookings.map(b => `
+                <tr>
+                    <td>#${b.id}</td>
+                    <td>${b.name}</td>
+                    <td>${b.email}<br>${b.phone}</td>
+                    <td>${b.room}</td>
+                    <td>${b.checkin} to ${b.checkout}</td>
+                    <td>${b.total}</td>
+                    <td><span class="badge badge-${b.status.toLowerCase()}">${b.status}</span></td>
+                    <td>
+                        <select class="form-control" style="padding:5px; font-size:0.8rem; width:120px;" onchange="updateBookingStatus(${b.id}, this.value)">
+                            <option ${b.status === 'Pending' ? 'selected' : ''}>Pending</option>
+                            <option ${b.status === 'Confirmed' ? 'selected' : ''}>Confirmed</option>
+                            <option ${b.status === 'Checked-in' ? 'selected' : ''}>Checked-in</option>
+                            <option ${b.status === 'Checked-out' ? 'selected' : ''}>Checked-out</option>
+                        </select>
+                    </td>
+                </tr>
+            `).join('');
+    }
+
+    function updateBookingStatus(id, status) {
+      let b = bookings.find(x => x.id === id);
+      if (b) {
+        b.status = status;
+        localStorage.setItem("meridian_bookings", JSON.stringify(bookings));
+        renderDashboard();
+        addHistory(`Updated Booking #${id} to ${status}`);
+      }
+    }
+
+    // --- MESSAGES ---
+    function renderMessages() {
+      let tbody = document.getElementById('messagesTable');
+      tbody.innerHTML = messages.map(m => `
+                <tr>
+                    <td>${m.name}</td>
+                    <td>${m.email}</td>
+                    <td>${m.subject}</td>
+                    <td>${m.date}</td>
+                    <td>
+                        <button class="btn btn-sm btn-primary" onclick="viewMsg('${m.msg.replace(/'/g, "\\'")}')">Read</button>
+                        <button class="btn btn-sm btn-danger" onclick="deleteMsg(${m.id})">Delete</button>
+                    </td>
+                </tr>
+            `).join('');
+    }
+
+    function viewMsg(msg) {
+      document.getElementById('msgContent').innerText = msg;
+      openModal('viewMsg');
+    }
+
+    function deleteMsg(id) {
+      if (confirm("Delete this message?")) {
+        messages = messages.filter(m => m.id !== id);
+        localStorage.setItem("meridian_messages", JSON.stringify(messages));
+        renderMessages();
+        renderDashboard();
+        addHistory("Deleted a message");
+      }
+    }
+
+    // --- HISTORY ---
+    function addHistory(text) {
+      history.push({ text: text, time: new Date().toLocaleString() });
+      localStorage.setItem("meridian_history", JSON.stringify(history));
+      renderHistory();
+    }
+
+    function renderHistory() {
+      let tbody = document.getElementById('historyTable');
+      tbody.innerHTML = history.slice().reverse().map(h => `
+                <tr>
+                    <td><i class="fas fa-info-circle" style="color:var(--accent); margin-right:5px;"></i> ${h.text}</td>
+                    <td>${h.time}</td>
+                </tr>
+            `).join('');
+    }
+
+    // --- UTILS ---
+    function openModal(id) { document.getElementById(id + 'Modal').classList.add('active'); }
+    function closeModal(id) { document.getElementById(id + 'Modal').classList.remove('active'); }
+  </script>
+</body>
+
+</html>

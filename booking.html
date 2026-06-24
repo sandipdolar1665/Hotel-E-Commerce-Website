@@ -1,0 +1,1960 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Your Stay | The Grand Meridian</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0a0b;
+            --bg-elevated: #141416;
+            --bg-card: #1a1a1d;
+            --fg: #faf9f7;
+            --muted: #8a8a8d;
+            --accent: #c9a227;
+            --accent-dim: #a68520;
+            --accent-light: #e8d59a;
+            --card: rgba(20, 20, 22, 0.8);
+            --border: rgba(201, 162, 39, 0.15);
+            --error: #e54d4d;
+            --success: #4dd487;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            color: var(--fg);
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        .font-display {
+            font-family: 'Playfair Display', serif;
+        }
+
+        .bg-noise {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            opacity: 0.3;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+            pointer-events: none;
+        }
+
+        .bg-gradient {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            background:
+                radial-gradient(ellipse at 20% 0%, rgba(201, 162, 39, 0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 100%, rgba(201, 162, 39, 0.05) 0%, transparent 50%),
+                var(--bg);
+            pointer-events: none;
+        }
+
+        .nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            padding: 1.5rem 2rem;
+            background: rgba(10, 10, 11, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .nav-link {
+            position: relative;
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 0.875rem;
+            font-weight: 500;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            transition: color 0.3s ease;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 1px;
+            background: var(--accent);
+            transition: width 0.3s ease;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            color: var(--fg);
+        }
+
+        .nav-link:hover::after,
+        .nav-link.active::after {
+            width: 100%;
+        }
+
+        .main-container {
+            position: relative;
+            z-index: 1;
+            padding-top: 100px;
+            min-height: 100vh;
+        }
+
+        /* Selected Room Banner */
+        .selected-room-hero {
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            display: none;
+        }
+
+        .selected-room-hero.show {
+            display: block;
+        }
+
+        .selected-room-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 200px 1fr auto;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .selected-room-image {
+            width: 100%;
+            height: 130px;
+            object-fit: cover;
+            border-radius: 12px;
+        }
+
+        .selected-room-details h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .selected-room-type {
+            font-size: 0.75rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 0.5rem;
+        }
+
+        .selected-room-features {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            color: var(--muted);
+            font-size: 0.85rem;
+        }
+
+        .selected-room-price-display {
+            text-align: right;
+        }
+
+        .selected-room-price-value {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            color: var(--accent);
+        }
+
+        .selected-room-price-label {
+            font-size: 0.85rem;
+            color: var(--muted);
+        }
+
+        .change-room-btn {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--muted);
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            margin-top: 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .change-room-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* Progress Steps */
+        .progress-bar {
+            position: sticky;
+            top: 80px;
+            z-index: 50;
+            background: rgba(10, 10, 11, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+            padding: 1.5rem 2rem;
+        }
+
+        .progress-steps {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .step {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            opacity: 0.4;
+            transition: all 0.4s ease;
+        }
+
+        .step.active {
+            opacity: 1;
+        }
+
+        .step.completed {
+            opacity: 1;
+        }
+
+        .step-number {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 2px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.875rem;
+            font-weight: 600;
+            transition: all 0.4s ease;
+            background: transparent;
+        }
+
+        .step.active .step-number {
+            border-color: var(--accent);
+            color: var(--accent);
+            box-shadow: 0 0 20px rgba(201, 162, 39, 0.3);
+        }
+
+        .step.completed .step-number {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: var(--bg);
+        }
+
+        .step-label {
+            font-size: 0.8rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--muted);
+        }
+
+        .step.active .step-label,
+        .step.completed .step-label {
+            color: var(--fg);
+        }
+
+        .step-line {
+            width: 60px;
+            height: 2px;
+            background: var(--border);
+            margin: 0 1rem;
+            transition: background 0.4s ease;
+        }
+
+        .step-line.completed {
+            background: var(--accent);
+        }
+
+        /* Booking Container */
+        .booking-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 3rem 2rem 6rem;
+        }
+
+        /* Step Panels */
+        .step-panel {
+            display: none;
+            animation: fadeSlideIn 0.5s ease;
+        }
+
+        .step-panel.active {
+            display: block;
+        }
+
+        @keyframes fadeSlideIn {
+            from {
+                opacity: 0;
+                transform: translateX(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        /* Section Headers */
+        .section-header {
+            margin-bottom: 2.5rem;
+        }
+
+        .section-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(1.75rem, 4vw, 2.5rem);
+            font-weight: 400;
+        }
+
+        /* Room Cards */
+        .rooms-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .room-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            position: relative;
+        }
+
+        .room-card:hover {
+            border-color: rgba(201, 162, 39, 0.4);
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .room-card.selected {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px var(--accent), 0 20px 40px rgba(201, 162, 39, 0.2);
+        }
+
+        .room-card.selected::after {
+            content: '';
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            width: 32px;
+            height: 32px;
+            background: var(--accent);
+            border-radius: 50%;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%230a0a0b' stroke-width='3'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: center;
+            z-index: 10;
+        }
+
+        .room-img {
+            height: 200px;
+            width: 100%;
+            object-fit: cover;
+            transition: transform 0.6s ease;
+        }
+
+        .room-card:hover .room-img {
+            transform: scale(1.05);
+        }
+
+        .room-content {
+            padding: 1.5rem;
+        }
+
+        .room-type {
+            font-size: 0.7rem;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 0.5rem;
+        }
+
+        .room-name {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.4rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .room-features {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .room-feature {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            font-size: 0.8rem;
+            color: var(--muted);
+        }
+
+        .room-feature svg {
+            width: 16px;
+            height: 16px;
+            opacity: 0.7;
+        }
+
+        .room-price {
+            display: flex;
+            align-items: baseline;
+            gap: 0.25rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .room-price-value {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.75rem;
+            color: var(--accent);
+        }
+
+        .room-price-unit {
+            font-size: 0.85rem;
+            color: var(--muted);
+        }
+
+        /* Date Selection */
+        .date-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .date-field label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 0.75rem;
+        }
+
+        .date-input-wrapper {
+            position: relative;
+        }
+
+        .date-input-wrapper input {
+            width: 100%;
+            padding: 1rem 1.25rem 1rem 3rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: var(--fg);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .date-input-wrapper input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(201, 162, 39, 0.15);
+        }
+
+        .date-input-wrapper svg {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 20px;
+            height: 20px;
+            color: var(--muted);
+            pointer-events: none;
+        }
+
+        .nights-display {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .nights-count {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            color: var(--accent);
+        }
+
+        .nights-label {
+            font-size: 0.85rem;
+            color: var(--muted);
+        }
+
+        /* Guest Selection */
+        .guests-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .guest-counter {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+        }
+
+        .guest-counter-label {
+            font-size: 0.875rem;
+            font-weight: 500;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .guest-counter-label svg {
+            width: 20px;
+            height: 20px;
+            color: var(--accent);
+        }
+
+        .counter-controls {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .counter-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--fg);
+            font-size: 1.25rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .counter-btn:hover:not(:disabled) {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .counter-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .counter-value {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            min-width: 50px;
+            text-align: center;
+        }
+
+        .counter-subtext {
+            font-size: 0.75rem;
+            color: var(--muted);
+            margin-top: 0.5rem;
+        }
+
+        /* Form Fields */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .form-field {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-field.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-field label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 0.75rem;
+        }
+
+        .form-field input,
+        .form-field select,
+        .form-field textarea {
+            padding: 1rem 1.25rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: var(--fg);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-field input:focus,
+        .form-field select:focus,
+        .form-field textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(201, 162, 39, 0.15);
+        }
+
+        .form-field input::placeholder {
+            color: var(--muted);
+            opacity: 0.6;
+        }
+
+        .form-field select {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238a8a8d' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 1rem center;
+            padding-right: 3rem;
+        }
+
+        .form-field textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        /* Add-ons */
+        .addons-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1rem;
+        }
+
+        .addon-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.25rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+
+        .addon-card:hover {
+            border-color: rgba(201, 162, 39, 0.3);
+        }
+
+        .addon-card.selected {
+            border-color: var(--accent);
+            background: rgba(201, 162, 39, 0.05);
+        }
+
+        .addon-checkbox {
+            width: 24px;
+            height: 24px;
+            border: 2px solid var(--border);
+            border-radius: 6px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .addon-card.selected .addon-checkbox {
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .addon-checkbox svg {
+            width: 14px;
+            height: 14px;
+            color: var(--bg);
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .addon-card.selected .addon-checkbox svg {
+            opacity: 1;
+        }
+
+        .addon-info {
+            flex: 1;
+        }
+
+        .addon-name {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .addon-desc {
+            font-size: 0.85rem;
+            color: var(--muted);
+            line-height: 1.5;
+        }
+
+        .addon-price {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.1rem;
+            color: var(--accent);
+            white-space: nowrap;
+        }
+
+        /* Summary Panel */
+        .summary-panel {
+            position: sticky;
+            top: 160px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-top: 2rem;
+        }
+
+        .summary-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.25rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+            font-size: 0.95rem;
+        }
+
+        .summary-item .label {
+            color: var(--muted);
+        }
+
+        .summary-item .value {
+            text-align: right;
+            font-weight: 500;
+        }
+
+        .summary-room {
+            font-family: 'Playfair Display', serif;
+            color: var(--accent);
+        }
+
+        .summary-divider {
+            height: 1px;
+            background: var(--border);
+            margin: 1.5rem 0;
+        }
+
+        .summary-total {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+        }
+
+        .summary-total .label {
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .summary-total .value {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            color: var(--accent);
+        }
+
+        .summary-total .value span {
+            font-size: 0.9rem;
+            color: var(--muted);
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        /* Payment */
+        .payment-methods {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .payment-method {
+            flex: 1;
+            padding: 1.25rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .payment-method:hover {
+            border-color: rgba(201, 162, 39, 0.3);
+        }
+
+        .payment-method.selected {
+            border-color: var(--accent);
+            background: rgba(201, 162, 39, 0.05);
+        }
+
+        .payment-method svg {
+            width: 32px;
+            height: 32px;
+            margin-bottom: 0.5rem;
+            color: var(--muted);
+        }
+
+        .payment-method.selected svg {
+            color: var(--accent);
+        }
+
+        .payment-method-label {
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        /* Confirmation */
+        .confirmation-icon {
+            width: 100px;
+            height: 100px;
+            margin: 0 auto 2rem;
+            background: rgba(77, 212, 135, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: scaleIn 0.5s ease;
+        }
+
+        .confirmation-icon svg {
+            width: 50px;
+            height: 50px;
+            color: var(--success);
+        }
+
+        @keyframes scaleIn {
+            from {
+                transform: scale(0);
+                opacity: 0;
+            }
+
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .confirmation-number {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            margin: 2rem 0;
+        }
+
+        .confirmation-number label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--muted);
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+
+        .confirmation-number .value {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.75rem;
+            color: var(--accent);
+            letter-spacing: 0.1em;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 1rem 2rem;
+            border-radius: 10px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: var(--bg);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--accent-dim);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(201, 162, 39, 0.3);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--fg);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--muted);
+        }
+
+        .btn svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2.5rem;
+        }
+
+        .footer {
+            background: var(--bg-elevated);
+            border-top: 1px solid var(--border);
+            padding: 2rem;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+
+            .progress-steps {
+                gap: 0;
+            }
+
+            .step-label {
+                display: none;
+            }
+
+            .step-line {
+                width: 40px;
+                margin: 0 0.5rem;
+            }
+
+            .rooms-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .date-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .guests-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .payment-methods {
+                flex-direction: column;
+            }
+
+            .btn-group {
+                flex-direction: column;
+            }
+
+            .btn-group .btn {
+                width: 100%;
+            }
+
+            .summary-panel {
+                position: relative;
+                top: 0;
+                margin-bottom: 2rem;
+            }
+
+            .selected-room-content {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+
+            .selected-room-image {
+                height: 180px;
+            }
+
+            .selected-room-price-display {
+                text-align: center;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="bg-gradient"></div>
+    <div class="bg-noise"></div>
+
+    <!-- Navigation -->
+    <nav class="nav">
+        <div class="flex items-center justify-between max-w-7xl mx-auto">
+            <a href="index.html" class="font-display text-xl tracking-wide">
+                <span class="text-[var(--accent)]">The Grand</span> Meridian
+            </a>
+            <div class="hidden md:flex items-center gap-8 nav-links">
+                <a href="index.html">Home</a>
+                <a href="room.html">Rooms</a>
+                <a href="about.html">About us</a>
+                <a href="dining.html">Dining</a>
+                <a href="events.html">Event</a>
+                <a href="gallary.html">gallary</a>
+                <a href="contact.html">Contact us</a>
+            </div>
+            <a href="booking.html" class="btn btn-primary hidden md:inline-flex" style="padding: 0.75rem 1.5rem;">
+                Book Now
+            </a>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Selected Room Hero Banner -->
+        <div class="selected-room-hero" id="selectedRoomHero">
+            <div class="selected-room-content">
+                <img src="" alt="" class="selected-room-image" id="heroRoomImage">
+                <div>
+                    <div class="selected-room-type" id="heroRoomType">-</div>
+                    <h2 id="heroRoomName">-</h2>
+                    <div class="selected-room-features" id="heroRoomFeatures">-</div>
+                </div>
+                <div class="selected-room-price-display">
+                    <div class="selected-room-price-value" id="heroRoomPrice">$0</div>
+                    <div class="selected-room-price-label">per night</div>
+                    <button class="change-room-btn" onclick="showRoomSelection()">Change Room</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="progress-bar">
+            <div class="progress-steps">
+                <div class="step active" data-step="1">
+                    <div class="step-number">1</div>
+                    <span class="step-label">Select Room</span>
+                </div>
+                <div class="step-line" data-line="1"></div>
+                <div class="step" data-step="2">
+                    <div class="step-number">2</div>
+                    <span class="step-label">Dates & Guests</span>
+                </div>
+                <div class="step-line" data-line="2"></div>
+                <div class="step" data-step="3">
+                    <div class="step-number">3</div>
+                    <span class="step-label">Details</span>
+                </div>
+                <div class="step-line" data-line="3"></div>
+                <div class="step" data-step="4">
+                    <div class="step-number">4</div>
+                    <span class="step-label">Confirm</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Booking Container -->
+        <div class="booking-container">
+            <div class="grid lg:grid-cols-3 gap-8">
+                <div class="lg:col-span-2">
+
+                    <!-- Step 1: Room Selection -->
+                    <div class="step-panel active" data-panel="1">
+                        <div class="section-header">
+                            <span class="section-label">Step 1</span>
+                            <h1 class="section-title">Choose Your Room</h1>
+                        </div>
+
+                        <div class="rooms-grid" id="roomsGrid"></div>
+
+                        <div class="btn-group">
+                            <button class="btn btn-primary" onclick="nextStep()" id="step1Next" disabled>
+                                Continue to Dates
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M5 12h14M12 5l7 7-7 7" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Dates & Guests -->
+                    <div class="step-panel" data-panel="2">
+                        <div class="section-header">
+                            <span class="section-label">Step 2</span>
+                            <h1 class="section-title">Select Your Dates</h1>
+                        </div>
+
+                        <div class="date-grid">
+                            <div class="date-field">
+                                <label>Check-in Date</label>
+                                <div class="date-input-wrapper">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <rect x="3" y="4" width="18" height="18" rx="2" />
+                                        <line x1="16" y1="2" x2="16" y2="6" />
+                                        <line x1="8" y1="2" x2="8" y2="6" />
+                                        <line x1="3" y1="10" x2="21" y2="10" />
+                                    </svg>
+                                    <input type="date" id="checkinDate" onchange="updateNights()">
+                                </div>
+                            </div>
+                            <div class="date-field">
+                                <label>Check-out Date</label>
+                                <div class="date-input-wrapper">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <rect x="3" y="4" width="18" height="18" rx="2" />
+                                        <line x1="16" y1="2" x2="16" y2="6" />
+                                        <line x1="8" y1="2" x2="8" y2="6" />
+                                        <line x1="3" y1="10" x2="21" y2="10" />
+                                    </svg>
+                                    <input type="date" id="checkoutDate" onchange="updateNights()">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="nights-display">
+                            <div class="nights-count" id="nightsCount">0</div>
+                            <div class="nights-label">Nights Selected</div>
+                        </div>
+
+                        <div class="section-header" style="margin-top: 3rem;">
+                            <span class="section-label">Guests</span>
+                            <h2 class="section-title" style="font-size: 1.5rem;">Who's Joining?</h2>
+                        </div>
+
+                        <div class="guests-grid">
+                            <div class="guest-counter">
+                                <div class="guest-counter-label">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                                        <circle cx="12" cy="7" r="4" />
+                                    </svg>
+                                    Adults
+                                </div>
+                                <div class="counter-controls">
+                                    <button class="counter-btn" onclick="updateGuests('adults', -1)"
+                                        id="adultsMinus">-</button>
+                                    <span class="counter-value" id="adultsValue">2</span>
+                                    <button class="counter-btn" onclick="updateGuests('adults', 1)">+</button>
+                                </div>
+                                <div class="counter-subtext">Age 18+</div>
+                            </div>
+
+                            <div class="guest-counter">
+                                <div class="guest-counter-label">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                                        <circle cx="12" cy="7" r="4" />
+                                    </svg>
+                                    Children
+                                </div>
+                                <div class="counter-controls">
+                                    <button class="counter-btn" onclick="updateGuests('children', -1)"
+                                        id="childrenMinus">-</button>
+                                    <span class="counter-value" id="childrenValue">0</span>
+                                    <button class="counter-btn" onclick="updateGuests('children', 1)">+</button>
+                                </div>
+                                <div class="counter-subtext">Age 0-17</div>
+                            </div>
+
+                            <div class="guest-counter">
+                                <div class="guest-counter-label">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M3 12h18M3 6h18M3 18h18" />
+                                    </svg>
+                                    Extra Beds
+                                </div>
+                                <div class="counter-controls">
+                                    <button class="counter-btn" onclick="updateGuests('extraBeds', -1)"
+                                        id="extraBedsMinus">-</button>
+                                    <span class="counter-value" id="extraBedsValue">0</span>
+                                    <button class="counter-btn" onclick="updateGuests('extraBeds', 1)">+</button>
+                                </div>
+                                <div class="counter-subtext">+$50 per night</div>
+                            </div>
+                        </div>
+
+                        <div class="btn-group">
+                            <button class="btn btn-secondary" onclick="prevStep()">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M19 12H5M12 19l-7-7 7-7" />
+                                </svg>
+                                Back
+                            </button>
+                            <button class="btn btn-primary" onclick="nextStep()" id="step2Next" disabled>
+                                Continue to Details
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M5 12h14M12 5l7 7-7 7" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Personal Details -->
+                    <div class="step-panel" data-panel="3">
+                        <div class="section-header">
+                            <span class="section-label">Step 3</span>
+                            <h1 class="section-title">Your Information</h1>
+                        </div>
+
+                        <div class="form-grid">
+                            <div class="form-field">
+                                <label>First Name *</label>
+                                <input type="text" id="firstName" placeholder="John" required>
+                            </div>
+                            <div class="form-field">
+                                <label>Last Name *</label>
+                                <input type="text" id="lastName" placeholder="Doe" required>
+                            </div>
+                            <div class="form-field">
+                                <label>Email Address *</label>
+                                <input type="email" id="email" placeholder="john@example.com" required>
+                            </div>
+                            <div class="form-field">
+                                <label>Phone Number *</label>
+                                <input type="tel" id="phone" placeholder="+1 (234) 567-890" required>
+                            </div>
+                            <div class="form-field full-width">
+                                <label>Country *</label>
+                                <select id="country">
+                                    <option value="">Select your country</option>
+                                    <option value="US">United States</option>
+                                    <option value="UK">United Kingdom</option>
+                                    <option value="CA">Canada</option>
+                                    <option value="AU">Australia</option>
+                                    <option value="DE">Germany</option>
+                                    <option value="FR">France</option>
+                                    <option value="JP">Japan</option>
+                                    <option value="SG">Singapore</option>
+                                    <option value="AE">United Arab Emirates</option>
+                                    <option value="OTHER">Other</option>
+                                </select>
+                            </div>
+                            <div class="form-field full-width">
+                                <label>Special Requests</label>
+                                <textarea id="specialRequests"
+                                    placeholder="Any special requests or preferences..."></textarea>
+                            </div>
+                        </div>
+
+                        <div class="section-header" style="margin-top: 3rem;">
+                            <span class="section-label">Enhance Your Stay</span>
+                            <h2 class="section-title" style="font-size: 1.5rem;">Add-ons</h2>
+                        </div>
+
+                        <div class="addons-grid" id="addonsGrid"></div>
+
+                        <div class="btn-group">
+                            <button class="btn btn-secondary" onclick="prevStep()">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M19 12H5M12 19l-7-7 7-7" />
+                                </svg>
+                                Back
+                            </button>
+                            <button class="btn btn-primary" onclick="nextStep()" id="step3Next" disabled>
+                                Continue to Payment
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M5 12h14M12 5l7 7-7 7" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Step 4: Payment -->
+                    <div class="step-panel" data-panel="4">
+                        <div class="section-header">
+                            <span class="section-label">Step 4</span>
+                            <h1 class="section-title">Payment Details</h1>
+                        </div>
+
+                        <div class="payment-methods">
+                            <div class="payment-method selected" onclick="selectPayment('card')">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <rect x="1" y="4" width="22" height="16" rx="2" />
+                                    <line x1="1" y1="10" x2="23" y2="10" />
+                                </svg>
+                                <div class="payment-method-label">Credit Card</div>
+                            </div>
+                            <div class="payment-method" onclick="selectPayment('paypal')">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path
+                                        d="M7 19H4.815a1.83 1.83 0 0 1-1.57-.881 1.785 1.785 0 0 1-.004-1.784L7.196 3.78A2.25 2.25 0 0 1 9.196 2.5h5.23a4.5 4.5 0 0 1 4.5 4.5c0 3.5-3 6.5-7 6.5H9.5l-2.5 5.5z" />
+                                </svg>
+                                <div class="payment-method-label">PayPal</div>
+                            </div>
+                            <div class="payment-method" onclick="selectPayment('paylater')">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="10" />
+                                    <polyline points="12 6 12 12 16 14" />
+                                </svg>
+                                <div class="payment-method-label">Pay at Hotel</div>
+                            </div>
+                        </div>
+
+                        <div id="cardPayment">
+                            <div class="form-grid">
+                                <div class="form-field full-width">
+                                    <label>Card Number *</label>
+                                    <input type="text" id="cardNumber" placeholder="1234 5678 9012 3456" maxlength="19"
+                                        oninput="formatCardNumber(this)">
+                                </div>
+                                <div class="form-field full-width">
+                                    <label>Cardholder Name *</label>
+                                    <input type="text" id="cardName" placeholder="JOHN DOE">
+                                </div>
+                                <div class="form-field">
+                                    <label>Expiry Date *</label>
+                                    <input type="text" id="cardExpiry" placeholder="MM/YY" maxlength="5"
+                                        oninput="formatExpiry(this)">
+                                </div>
+                                <div class="form-field">
+                                    <label>CVV *</label>
+                                    <input type="password" id="cardCvv" placeholder="..." maxlength="4">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="paypalPayment" style="display: none;">
+                            <div class="form-grid">
+                                <div class="form-field full-width">
+                                    <label>PayPal Email *</label>
+                                    <input type="email" id="paypalEmail" placeholder="your@paypal.com">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="paylaterPayment"
+                            style="display: none; background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem;">
+                            <p class="text-[var(--muted)]">Pay when you arrive at the hotel. A valid credit card is
+                                required to guarantee your reservation.</p>
+                        </div>
+
+                        <div class="btn-group">
+                            <button class="btn btn-secondary" onclick="prevStep()">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M19 12H5M12 19l-7-7 7-7" />
+                                </svg>
+                                Back
+                            </button>
+                            <button class="btn btn-primary" onclick="confirmBooking()">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                                    <polyline points="22 4 12 14.01 9 11.01" />
+                                </svg>
+                                Confirm Reservation
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Confirmation Screen -->
+                    <div class="step-panel" data-panel="5">
+                        <div class="confirmation-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                                <polyline points="22 4 12 14.01 9 11.01" />
+                            </svg>
+                        </div>
+
+                        <div class="section-header" style="text-align: center;">
+                            <span class="section-label">Booking Confirmed</span>
+                            <h1 class="section-title">Thank You for Your Reservation</h1>
+                        </div>
+
+                        <p style="text-align: center; color: var(--muted); max-width: 500px; margin: 0 auto;">
+                            Your booking has been successfully confirmed. A confirmation email has been sent to your
+                            email address.
+                        </p>
+
+                        <div class="confirmation-number">
+                            <label>Confirmation Number</label>
+                            <div class="value" id="confirmationNumber">GM-2024-XXXXX</div>
+                        </div>
+
+                        <div style="text-align: center;" class="btn-group">
+                            <button class="btn btn-secondary" onclick="window.print()">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="6 9 6 2 18 2 18 9" />
+                                    <path
+                                        d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+                                    <rect x="6" y="14" width="12" height="8" />
+                                </svg>
+                                Print
+                            </button>
+                            <a href="index.html" class="btn btn-primary">Return to Home</a>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Summary Column -->
+                <div class="lg:col-span-1" id="summaryColumn">
+                    <div class="summary-panel">
+                        <h3 class="summary-title">Booking Summary</h3>
+                        <div id="summaryContent">
+                            <div class="summary-item">
+                                <span class="label">Room</span>
+                                <span class="value summary-room" id="summaryRoom">Select a room</span>
+                            </div>
+                            <div class="summary-item">
+                                <span class="label">Check-in</span>
+                                <span class="value" id="summaryCheckin">-</span>
+                            </div>
+                            <div class="summary-item">
+                                <span class="label">Check-out</span>
+                                <span class="value" id="summaryCheckout">-</span>
+                            </div>
+                            <div class="summary-item">
+                                <span class="label">Guests</span>
+                                <span class="value" id="summaryGuests">2 Adults</span>
+                            </div>
+                            <div class="summary-item">
+                                <span class="label">Nights</span>
+                                <span class="value" id="summaryNights">0</span>
+                            </div>
+                            <div class="summary-divider"></div>
+                            <div class="summary-item">
+                                <span class="label">Room Rate</span>
+                                <span class="value" id="summaryRoomRate">$0</span>
+                            </div>
+                            <div class="summary-item">
+                                <span class="label">Extra Beds</span>
+                                <span class="value" id="summaryExtraBeds">$0</span>
+                            </div>
+                            <div class="summary-item">
+                                <span class="label">Add-ons</span>
+                                <span class="value" id="summaryAddons">$0</span>
+                            </div>
+                            <div class="summary-item">
+                                <span class="label">Taxes & Fees</span>
+                                <span class="value" id="summaryTaxes">$0</span>
+                            </div>
+                            <div class="summary-divider"></div>
+                            <div class="summary-total">
+                                <span class="label">Total</span>
+                                <span class="value" id="summaryTotal">$0 <span>USD</span></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p class="text-[var(--muted)] text-sm">Need help? Call us at <a href="tel:+1234567890"
+                class="text-[var(--accent)]">+1 (234) 567-890</a></p>
+    </footer>
+
+    <script>
+        // Initialize Variables
+        let currentStep = 1;
+        const totalSteps = 4;
+
+        // Room Data
+        const rooms = [
+            {
+                id: 'deluxe',
+                type: 'Classic Collection',
+                name: 'Deluxe Room',
+                features: ['King Bed', '35 sqm', 'City View', 'Free WiFi'],
+                price: 299,
+                image: 'https://images.unsplash.com/photo-1618773928121-c32242e63f39?q=80&w=800'
+            },
+            {
+                id: 'superior',
+                type: 'Classic Collection',
+                name: 'Superior Room',
+                features: ['King Bed', '45 sqm', 'Skyline View', 'Mini Bar'],
+                price: 399,
+                image: 'https://images.unsplash.com/photo-1590490360182-c33d57733427?q=80&w=800'
+            },
+            {
+                id: 'executive',
+                type: 'Business Collection',
+                name: 'Executive Suite',
+                features: ['King Bed', '55 sqm', 'Skyline View', 'Lounge Access'],
+                price: 499,
+                image: 'https://images.unsplash.com/photo-1578683010236-d716f9a3f461?q=80&w=800'
+            },
+            {
+                id: 'presidential',
+                type: 'Signature Collection',
+                name: 'Presidential Suite',
+                features: ['2 King Beds', '120 sqm', 'Panoramic View', 'Butler Service'],
+                price: 1299,
+                image: 'https://images.unsplash.com/photo-1602002418082-a4443e081dd1?q=80&w=800'
+            },
+            {
+                id: 'royal',
+                type: 'Signature Collection',
+                name: 'Royal Suite',
+                features: ['2 King Beds', '150 sqm', 'Private Terrace', 'Wine Cellar'],
+                price: 1999,
+                image: 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?q=80&w=800'
+            },
+            {
+                id: 'penthouse',
+                type: 'Ultimate Collection',
+                name: 'The Meridian Penthouse',
+                features: ['3 King Beds', '200 sqm', '360° View', 'Private Pool'],
+                price: 3500,
+                image: 'https://images.unsplash.com/photo-1631049307264-da0ec9d70304?q=80&w=800'
+            }
+        ];
+
+        // Add-ons Data
+        const addons = [
+            { id: 'breakfast', name: 'Daily Breakfast', desc: 'Full breakfast buffet for 2', price: 45, perNight: true },
+            { id: 'spa', name: 'Spa Package', desc: '60min treatment per person', price: 150, perNight: false },
+            { id: 'transfer', name: 'Airport Transfer', desc: 'Luxury vehicle pickup/dropoff', price: 120, perNight: false },
+            { id: 'late-checkout', name: 'Late Checkout', desc: 'Extend checkout to 4 PM', price: 75, perNight: false },
+            { id: 'romance', name: 'Romance Package', desc: 'Champagne, flowers & chocolates', price: 200, perNight: false },
+            { id: 'pet', name: 'Pet Friendly', desc: 'Pet amenities & sitting service', price: 50, perNight: true }
+        ];
+
+        // Booking State
+        const booking = {
+            room: null,
+            checkin: null,
+            checkout: null,
+            adults: 2,
+            children: 0,
+            extraBeds: 0,
+            addons: [],
+            payment: 'card'
+        };
+
+        // DOM Elements
+        let roomsGrid, addonsGrid, step1Next, step2Next, step3Next;
+        let checkinDateInput, checkoutDateInput;
+        let selectedRoomHero, heroRoomImage, heroRoomType, heroRoomName, heroRoomFeatures, heroRoomPrice;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function () {
+            // Get DOM elements
+            roomsGrid = document.getElementById('roomsGrid');
+            addonsGrid = document.getElementById('addonsGrid');
+            step1Next = document.getElementById('step1Next');
+            step2Next = document.getElementById('step2Next');
+            step3Next = document.getElementById('step3Next');
+            checkinDateInput = document.getElementById('checkinDate');
+            checkoutDateInput = document.getElementById('checkoutDate');
+            selectedRoomHero = document.getElementById('selectedRoomHero');
+            heroRoomImage = document.getElementById('heroRoomImage');
+            heroRoomType = document.getElementById('heroRoomType');
+            heroRoomName = document.getElementById('heroRoomName');
+            heroRoomFeatures = document.getElementById('heroRoomFeatures');
+            heroRoomPrice = document.getElementById('heroRoomPrice');
+
+            // Render rooms and addons
+            renderRooms();
+            renderAddons();
+
+            // Set minimum dates
+            const today = new Date();
+            const tomorrow = new Date(today);
+            tomorrow.setDate(tomorrow.getDate() + 1);
+
+            if (checkinDateInput) {
+                checkinDateInput.min = today.toISOString().split('T')[0];
+                checkinDateInput.value = today.toISOString().split('T')[0];
+            }
+            if (checkoutDateInput) {
+                checkoutDateInput.min = tomorrow.toISOString().split('T')[0];
+                checkoutDateInput.value = tomorrow.toISOString().split('T')[0];
+            }
+
+            // Check URL for pre-selected room
+            const urlParams = new URLSearchParams(window.location.search);
+            const preSelectedRoom = urlParams.get('room');
+
+            if (preSelectedRoom) {
+                selectRoom(preSelectedRoom);
+                // Skip to step 2 if room is pre-selected
+                currentStep = 2;
+                updateStepUI();
+                updateNights();
+            } else {
+                updateNights();
+                updateSummary();
+            }
+
+            addValidationListeners();
+        });
+
+        // Render Rooms
+        function renderRooms() {
+            if (!roomsGrid) return;
+
+            roomsGrid.innerHTML = rooms.map(room => `
+        <div class="room-card" data-room="${room.id}" onclick="selectRoom('${room.id}')">
+          <img src="${room.image}" alt="${room.name}" class="room-img">
+          <div class="room-content">
+            <div class="room-type">${room.type}</div>
+            <h3 class="room-name">${room.name}</h3>
+            <div class="room-features">
+              ${room.features.map(f => `
+                <div class="room-feature">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                  ${f}
+                </div>
+              `).join('')}
+            </div>
+            <div class="room-price">
+              <span class="room-price-value">$${room.price.toLocaleString()}</span>
+              <span class="room-price-unit">/ night</span>
+            </div>
+          </div>
+        </div>
+      `).join('');
+        }
+
+        // Render Add-ons
+        function renderAddons() {
+            if (!addonsGrid) return;
+
+            addonsGrid.innerHTML = addons.map(addon => `
+        <div class="addon-card" data-addon="${addon.id}" onclick="toggleAddon('${addon.id}')">
+          <div class="addon-checkbox">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <div class="addon-info">
+            <div class="addon-name">${addon.name}</div>
+            <div class="addon-desc">${addon.desc}</div>
+          </div>
+          <div class="addon-price">+$${addon.price}${addon.perNight ? '/night' : ''}</div>
+        </div>
+      `).join('');
+        }
+
+        // Select Room
+        function selectRoom(roomId) {
+            booking.room = rooms.find(r => r.id === roomId);
+
+            // Update card selection
+            document.querySelectorAll('.room-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            const selectedCard = document.querySelector(`[data-room="${roomId}"]`);
+            if (selectedCard) selectedCard.classList.add('selected');
+
+            // Show hero banner
+            if (booking.room && selectedRoomHero) {
+                selectedRoomHero.classList.add('show');
+                heroRoomImage.src = booking.room.image;
+                heroRoomType.textContent = booking.room.type;
+                heroRoomName.textContent = booking.room.name;
+                heroRoomFeatures.textContent = booking.room.features.join(' • ');
+                heroRoomPrice.textContent = '$' + booking.room.price.toLocaleString();
+            }
+
+            if (step1Next) step1Next.disabled = false;
+            updateSummary();
+        }
+
+        // Show Room Selection (go back to step 1)
+        function showRoomSelection() {
+            currentStep = 1;
+            updateStepUI();
+            if (selectedRoomHero) selectedRoomHero.classList.remove('show');
+        }
+
+        // Toggle Add-on
+        function toggleAddon(addonId) {
+            const index = booking.addons.indexOf(addonId);
+            if (index > -1) {
+                booking.addons.splice(index, 1);
+            } else {
+                booking.addons.push(addonId);
+            }
+
+            document.querySelector(`[data-addon="${addonId}"]`).classList.toggle('selected');
+            updateSummary();
+        }
+
+        // Select Payment
+        function selectPayment(method) {
+            booking.payment = method;
+
+            document.querySelectorAll('.payment-method').forEach(el => el.classList.remove('selected'));
+            event.currentTarget.classList.add('selected');
+
+            document.getElementById('cardPayment').style.display = method === 'card' ? 'block' : 'none';
+            document.getElementById('paypalPayment').style.display = method === 'paypal' ? 'block' : 'none';
+            document.getElementById('paylaterPayment').style.display = method === 'paylater' ? 'block' : 'none';
+        }
+
+        // Update Guests
+        function updateGuests(type, delta) {
+            const limits = {
+                adults: { min: 1, max: 6 },
+                children: { min: 0, max: 4 },
+                extraBeds: { min: 0, max: 2 }
+            };
+
+            const newValue = booking[type] + delta;
+            if (newValue >= limits[type].min && newValue <= limits[type].max) {
+                booking[type] = newValue;
+                document.getElementById(`${type}Value`).textContent = newValue;
+
+                document.getElementById(`${type}Minus`).disabled = newValue <= limits[type].min;
+                event.currentTarget.disabled = newValue >= limits[type].max;
+            }
+
+            updateSummary();
+        }
+
+        // Update Nights
+        function updateNights() {
+            if (!checkinDateInput || !checkoutDateInput) return;
+
+            const checkin = new Date(checkinDateInput.value);
+            const checkout = new Date(checkoutDateInput.value);
+
+            booking.checkin = checkinDateInput.value;
+            booking.checkout = checkoutDateInput.value;
+
+            const nights = Math.max(0, Math.ceil((checkout - checkin) / (1000 * 60 * 60 * 24)));
+            document.getElementById('nightsCount').textContent = nights;
+
+            if (step2Next) step2Next.disabled = nights <= 0;
+
+            updateSummary();
+        }
+
+        // Update Summary
+        function updateSummary() {
+            const nights = parseInt(document.getElementById('nightsCount')?.textContent || '0');
+
+            if (booking.room) {
+                document.getElementById('summaryRoom').textContent = booking.room.name;
+                const roomTotal = booking.room.price * nights;
+                document.getElementById('summaryRoomRate').textContent = `$${roomTotal.toLocaleString()}`;
+            }
+
+            if (booking.checkin) {
+                document.getElementById('summaryCheckin').textContent = formatDate(booking.checkin);
+            }
+            if (booking.checkout) {
+                document.getElementById('summaryCheckout').textContent = formatDate(booking.checkout);
+            }
+
+            let guestsText = `${booking.adults} Adult${booking.adults > 1 ? 's' : ''}`;
+            if (booking.children > 0) {
+                guestsText += `, ${booking.children} Child${booking.children > 1 ? 'ren' : ''}`;
+            }
+            document.getElementById('summaryGuests').textContent = guestsText;
+            document.getElementById('summaryNights').textContent = nights;
+
+            const extraBedsCost = booking.extraBeds * 50 * nights;
+            document.getElementById('summaryExtraBeds').textContent = `$${extraBedsCost.toLocaleString()}`;
+
+            let addonsTotal = 0;
+            booking.addons.forEach(addonId => {
+                const addon = addons.find(a => a.id === addonId);
+                if (addon) {
+                    addonsTotal += addon.perNight ? addon.price * nights : addon.price;
+                }
+            });
+            document.getElementById('summaryAddons').textContent = `$${addonsTotal.toLocaleString()}`;
+
+            const roomTotal = booking.room ? booking.room.price * nights : 0;
+            const subtotal = roomTotal + extraBedsCost + addonsTotal;
+            const taxes = Math.round(subtotal * 0.12);
+            const total = subtotal + taxes;
+
+            document.getElementById('summaryTaxes').textContent = `$${taxes.toLocaleString()}`;
+            document.getElementById('summaryTotal').innerHTML = `$${total.toLocaleString()} <span>USD</span>`;
+        }
+
+        // Navigation
+        function nextStep() {
+            if (currentStep < totalSteps) {
+                currentStep++;
+                updateStepUI();
+            }
+        }
+
+        function prevStep() {
+            if (currentStep > 1) {
+                currentStep--;
+                updateStepUI();
+            }
+        }
+
+        function updateStepUI() {
+            for (let i = 1; i <= totalSteps; i++) {
+                const stepEl = document.querySelector(`[data-step="${i}"]`);
+                const lineEl = document.querySelector(`[data-line="${i}"]`);
+
+                if (stepEl) {
+                    stepEl.classList.remove('active', 'completed');
+                    if (i < currentStep) {
+                        stepEl.classList.add('completed');
+                    } else if (i === currentStep) {
+                        stepEl.classList.add('active');
+                    }
+                }
+
+                if (lineEl && i < currentStep) {
+                    lineEl.classList.add('completed');
+                } else if (lineEl) {
+                    lineEl.classList.remove('completed');
+                }
+            }
+
+            document.querySelectorAll('.step-panel').forEach(panel => {
+                panel.classList.remove('active');
+            });
+            document.querySelector(`[data-panel="${currentStep}"]`).classList.add('active');
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Validation
+        function addValidationListeners() {
+            ['firstName', 'lastName', 'email', 'phone', 'country'].forEach(fieldId => {
+                const field = document.getElementById(fieldId);
+                if (field) {
+                    field.addEventListener('input', validateStep3);
+                }
+            });
+        }
+
+        function validateStep3() {
+            const firstName = document.getElementById('firstName')?.value?.trim() || '';
+            const lastName = document.getElementById('lastName')?.value?.trim() || '';
+            const email = document.getElementById('email')?.value?.trim() || '';
+            const phone = document.getElementById('phone')?.value?.trim() || '';
+            const country = document.getElementById('country')?.value || '';
+
+            const isValid = firstName && lastName && email && phone && country;
+            if (step3Next) step3Next.disabled = !isValid;
+        }
+
+        // Confirm Booking
+        function confirmBooking() {
+            const confirmNum = 'GM-' + new Date().getFullYear() + '-' + Math.random().toString(36).substr(2, 5).toUpperCase();
+            document.getElementById('confirmationNumber').textContent = confirmNum;
+
+            currentStep = 5;
+
+            for (let i = 1; i <= totalSteps; i++) {
+                const stepEl = document.querySelector(`[data-step="${i}"]`);
+                const lineEl = document.querySelector(`[data-line="${i}"]`);
+
+                if (stepEl) {
+                    stepEl.classList.remove('active');
+                    stepEl.classList.add('completed');
+                }
+                if (lineEl) {
+                    lineEl.classList.add('completed');
+                }
+            }
+
+            document.getElementById('summaryColumn').style.display = 'none';
+            if (selectedRoomHero) selectedRoomHero.style.display = 'none';
+
+            document.querySelectorAll('.step-panel').forEach(panel => {
+                panel.classList.remove('active');
+            });
+            document.querySelector('[data-panel="5"]').classList.add('active');
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Utility Functions
+        function formatDate(dateStr) {
+            if (!dateStr) return '-';
+            const date = new Date(dateStr);
+            return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        }
+
+        function formatCardNumber(input) {
+            let value = input.value.replace(/\s/g, '').replace(/\D/g, '');
+            let formatted = '';
+            for (let i = 0; i < value.length && i < 16; i++) {
+                if (i > 0 && i % 4 === 0) formatted += ' ';
+                formatted += value[i];
+            }
+            input.value = formatted;
+        }
+
+        function formatExpiry(input) {
+            let value = input.value.replace(/\D/g, '');
+            if (value.length >= 2) {
+                value = value.substring(0, 2) + '/' + value.substring(2, 4);
+            }
+            input.value = value;
+        }
+    </script>
+</body>
+
+</html>

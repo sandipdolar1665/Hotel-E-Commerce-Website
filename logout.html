@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Signed Out | The Grand Meridian</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0a0b;
+      --bg-elevated: #141416;
+      --fg: #faf9f7;
+      --muted: #8a8a8d;
+      --accent: #c9a227;
+      --accent-dim: #a68520;
+      --border: rgba(201, 162, 39, 0.15);
+      --glass: rgba(255, 255, 255, 0.03);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .font-display {
+      font-family: 'Playfair Display', serif;
+    }
+
+    .bg-noise {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      opacity: 0.35;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+      pointer-events: none;
+    }
+
+    .logout-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      min-height: 100vh;
+      position: relative;
+      z-index: 2;
+    }
+
+    .logout-visual {
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      padding: 3rem;
+      overflow: hidden;
+    }
+
+    .logout-visual-bg {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      z-index: -2;
+      animation: slowZoom 20s ease-in-out infinite alternate;
+    }
+
+    @keyframes slowZoom {
+      0% {
+        transform: scale(1);
+      }
+
+      100% {
+        transform: scale(1.05);
+      }
+    }
+
+    .logout-visual-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(0deg, rgba(10, 10, 11, 0.95) 0%, rgba(10, 10, 11, 0.3) 50%, rgba(10, 10, 11, 0.6) 100%);
+      z-index: -1;
+    }
+
+    .logout-content-section {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 2rem;
+      background: linear-gradient(135deg, var(--bg) 0%, var(--bg-elevated) 100%);
+      text-align: center;
+    }
+
+    .logout-wrapper {
+      width: 100%;
+      max-width: 400px;
+    }
+
+    .fade-in-up {
+      opacity: 0;
+      transform: translateY(20px);
+      animation: fadeInUp 0.6s ease forwards;
+    }
+
+    @keyframes fadeInUp {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .stagger-1 {
+      animation-delay: 0.1s;
+    }
+
+    .stagger-2 {
+      animation-delay: 0.2s;
+    }
+
+    .stagger-3 {
+      animation-delay: 0.3s;
+    }
+
+    .stagger-4 {
+      animation-delay: 0.4s;
+    }
+
+    .success-icon-circle {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: rgba(201, 162, 39, 0.1);
+      border: 1px solid var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 2rem;
+      position: relative;
+    }
+
+    .success-icon-circle::before {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      border: 1px solid var(--accent);
+      opacity: 0.3;
+      animation: pulse-ring 2s infinite;
+    }
+
+    @keyframes pulse-ring {
+      0% {
+        transform: scale(1);
+        opacity: 0.3;
+      }
+
+      100% {
+        transform: scale(1.2);
+        opacity: 0;
+      }
+    }
+
+    .logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.25rem;
+      display: block;
+      text-decoration: none;
+      color: var(--fg);
+      margin-bottom: 2rem;
+    }
+
+    .logo span {
+      color: var(--accent);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 1rem 2rem;
+      border-radius: 8px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'DM Sans', sans-serif;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--bg);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-dim);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(201, 162, 39, 0.3);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--fg);
+      color: var(--fg);
+    }
+
+    @media (max-width: 1024px) {
+      .logout-container {
+        grid-template-columns: 1fr;
+      }
+
+      .logout-visual {
+        display: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="bg-noise"></div>
+
+  <div class="logout-container">
+
+    <div class="logout-visual">
+      <div class="logout-visual-bg"
+        style="background-image: url('https://images.unsplash.com/photo-1566073771259-6a8506099945?q=80&w=2040');">
+      </div>
+      <div class="logout-visual-overlay"></div>
+
+      <div>
+        <h2 class="font-display text-3xl mb-4">Thank You for Staying With Us</h2>
+        <p class="text-[var(--muted)]">We look forward to welcoming you back soon.</p>
+      </div>
+
+    </div>
+
+    <div class="logout-content-section">
+
+      <div class="logout-wrapper">
+
+        <div class="success-icon-circle fade-in-up stagger-1">
+          <iconify-icon icon="lucide:log-out" width="32" style="color: var(--accent);"></iconify-icon>
+        </div>
+
+        <h1 class="font-display text-3xl mb-2 fade-in-up stagger-2">See You Soon</h1>
+
+        <p class="text-[var(--muted)] mb-8 fade-in-up stagger-3">
+          You have been successfully signed out of your account.
+        </p>
+
+        <div class="fade-in-up stagger-4">
+
+          <a href="login.html" class="btn btn-primary mb-3">
+            Sign In Again
+            <iconify-icon icon="lucide:arrow-right" class="ml-2" width="16"></iconify-icon>
+          </a>
+
+          <a href="index.html" class="btn btn-ghost">
+            <iconify-icon icon="lucide:home" class="mr-2" width="16"></iconify-icon>
+            Return to Homepage
+          </a>
+
+        </div>
+
+        <div class="mt-8 pt-6 border-t border-[var(--border)] text-center fade-in-up stagger-4">
+          <p class="text-xs text-[var(--muted)]">
+            Did you experience an issue? <br>
+            <a href="#" class="text-[var(--accent)] hover:underline">Contact Support</a>
+          </p>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+
+    function logoutUser() {
+
+      localStorage.removeItem("userLogin");
+      localStorage.removeItem("userEmail");
+
+      sessionStorage.clear();
+
+      console.log("User logged out");
+
+    }
+
+    window.onload = function () {
+
+      logoutUser();
+
+      /* Optional auto redirect after 5 seconds
+      setTimeout(function(){
+      window.location.href="login.html";
+      },5000);
+      */
+
+    }
+
+  </script>
+
+</body>
+
+</html>

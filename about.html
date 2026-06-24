@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Our Story | The Grand Meridian</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0a0b;
+      --bg-elevated: #141416;
+      --fg: #faf9f7;
+      --muted: #8a8a8d;
+      --accent: #c9a227;
+      --accent-dim: #a68520;
+      --card: rgba(20, 20, 22, 0.8);
+      --border: rgba(201, 162, 39, 0.15);
+      --glass: rgba(255, 255, 255, 0.03);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      overflow-x: hidden;
+    }
+
+    .font-display {
+      font-family: 'Playfair Display', serif;
+    }
+
+    /* Background Atmosphere */
+    .bg-atmosphere {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background:
+        radial-gradient(ellipse 80% 50% at 20% 0%, rgba(201, 162, 39, 0.08) 0%, transparent 50%),
+        radial-gradient(ellipse 60% 40% at 80% 100%, rgba(201, 162, 39, 0.05) 0%, transparent 50%),
+        linear-gradient(180deg, var(--bg) 0%, #0f0f11 100%);
+    }
+
+    .bg-noise {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      opacity: 0.4;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+      pointer-events: none;
+    }
+
+    /* Navigation */
+    .nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      padding: 1.5rem 2rem;
+      background: linear-gradient(180deg, var(--bg) 0%, transparent 100%);
+      transition: all 0.4s ease;
+    }
+
+    .nav.scrolled {
+      background: rgba(10, 10, 11, 0.95);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-link {
+      position: relative;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      transition: color 0.3s ease;
+    }
+
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 0;
+      width: 0;
+      height: 1px;
+      background: var(--accent);
+      transition: width 0.3s ease;
+    }
+
+    .nav-link:hover,
+    .nav-link.active {
+      color: var(--fg);
+    }
+
+    .nav-link:hover::after,
+    .nav-link.active::after {
+      width: 100%;
+    }
+
+    /* Hero */
+    .hero {
+      min-height: 60vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 8rem 2rem 4rem;
+      position: relative;
+    }
+
+    .hero-title {
+      font-size: clamp(3rem, 8vw, 5rem);
+      font-weight: 400;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      margin-bottom: 1.5rem;
+      animation: fadeSlideUp 0.8s ease forwards;
+      opacity: 0;
+    }
+
+    .hero-title span {
+      display: block;
+      color: var(--accent);
+      font-style: italic;
+    }
+
+    .hero-subtitle {
+      font-size: 1.125rem;
+      color: var(--muted);
+      max-width: 600px;
+      margin: 0 auto;
+      line-height: 1.7;
+      animation: fadeSlideUp 0.8s ease 0.2s forwards;
+      opacity: 0;
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Sections */
+    .section {
+      padding: 5rem 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 2;
+    }
+
+    .section-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      align-items: center;
+    }
+
+    .section-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.75rem;
+      display: block;
+    }
+
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 4vw, 2.5rem);
+      font-weight: 400;
+      margin-bottom: 1.5rem;
+    }
+
+    .section-text {
+      color: var(--muted);
+      line-height: 1.8;
+      margin-bottom: 1.5rem;
+    }
+
+    /* Image Reveal Animation */
+    .reveal-img-container {
+      position: relative;
+      overflow: hidden;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      opacity: 0;
+      transform: scale(0.95);
+      transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .reveal-img-container.visible {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .reveal-img-container img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.5s ease;
+    }
+
+    .reveal-img-container:hover img {
+      transform: scale(1.05);
+    }
+
+    /* Content Fade */
+    .fade-content {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: all 0.8s ease;
+    }
+
+    .fade-content.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Statistics */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2rem;
+      margin-top: 3rem;
+      padding-top: 3rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .stat-box {
+      text-align: center;
+    }
+
+    .stat-number {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.5rem;
+      color: var(--accent);
+      margin-bottom: 0.5rem;
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    /* Values / Features */
+    .values-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 2rem;
+      margin-top: 4rem;
+    }
+
+    .value-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 2rem;
+      backdrop-filter: blur(10px);
+      transition: all 0.3s ease;
+      opacity: 0;
+      transform: translateY(30px);
+    }
+
+    .value-card.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .value-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-5px);
+    }
+
+    .value-icon {
+      width: 48px;
+      height: 48px;
+      background: rgba(201, 162, 39, 0.1);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1.5rem;
+      color: var(--accent);
+    }
+
+    .value-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.25rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .value-text {
+      font-size: 0.9rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    /* Team Section */
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 2rem;
+    }
+
+    .team-card {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      opacity: 0;
+      transform: translateY(30px);
+      transition: all 0.5s ease;
+    }
+
+    .team-card.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .team-card img {
+      width: 100%;
+      height: 400px;
+      object-fit: cover;
+      filter: grayscale(100%);
+      transition: all 0.5s ease;
+    }
+
+    .team-card:hover img {
+      filter: grayscale(0%);
+      transform: scale(1.05);
+    }
+
+    .team-info {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 2rem;
+      background: linear-gradient(0deg, rgba(10, 10, 11, 0.95) 0%, transparent 100%);
+    }
+
+    .team-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.25rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .team-role {
+      font-size: 0.8rem;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    /* Buttons */
+    .btn {
+      padding: 0.875rem 1.5rem;
+      border-radius: 8px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border: none;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--bg);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-dim);
+      transform: translateY(-2px);
+    }
+
+    /* Footer */
+    .footer {
+      background: var(--bg-elevated);
+      border-top: 1px solid var(--border);
+      padding: 4rem 2rem 2rem;
+      margin-top: 4rem;
+    }
+
+    .footer-content {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 3rem;
+    }
+
+    .footer-brand {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.25rem;
+      margin-bottom: 1rem;
+    }
+
+    .footer-brand span {
+      color: var(--accent);
+    }
+
+    .footer-title {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--fg);
+      margin-bottom: 1.25rem;
+    }
+
+    .footer-links {
+      list-style: none;
+    }
+
+    .footer-links li {
+      margin-bottom: 0.75rem;
+    }
+
+    .footer-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.875rem;
+      transition: color 0.3s ease;
+    }
+
+    .footer-links a:hover {
+      color: var(--accent);
+    }
+
+    .footer-bottom {
+      max-width: 1200px;
+      margin: 3rem auto 0;
+      padding-top: 2rem;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .nav-links {
+        display: none;
+      }
+
+      .section-grid {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+      }
+
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .footer-bottom {
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Background -->
+  <div class="bg-atmosphere"></div>
+  <div class="bg-noise"></div>
+
+  <!-- Navigation -->
+  <nav class="nav" id="nav">
+    <div class="flex items-center justify-between max-w-7xl mx-auto">
+      <a href="index.html" class="font-display text-xl tracking-wide">
+        <span class="text-[var(--accent)]">The Grand</span> Meridian
+      </a>
+      <div class="hidden md:flex items-center gap-8 nav-links">
+       <a href="index.html">Home</a>
+        <a href="room.html">Rooms</a>
+        <a href="about.html">About us</a>
+        <a href="dining.html">Dining</a>
+        <a href="events.html">Event</a>
+        <a href="gallary.html">gallary</a>
+        <a href="contact.html">Contact us</a>
+      </div>
+      <a href="room.html" class="btn btn-primary hidden md:inline-flex" style="flex: none; padding: 0.75rem 1.5rem;">
+        Book Now
+      </a>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div>
+      <h1 class="hero-title font-display">
+        Our <span>Story</span>
+      </h1>
+      <p class="hero-subtitle">
+        A legacy of luxury, defined by timeless elegance and unwavering dedication to the art of hospitality.
+      </p>
+    </div>
+  </section>
+
+  <!-- Our Story Section -->
+  <section class="section">
+    <div class="section-grid">
+      <div class="fade-content">
+        <span class="section-label">Est. 1924</span>
+        <h2 class="section-title">A Century of Elegance</h2>
+        <p class="section-text">
+          Nestled in the heart of the city, The Grand Meridian opened its doors in 1924, quickly becoming a beacon for
+          the world's elite. Originally envisioned by architect Julian Thorne, the building stood as a testament to Art
+          Deco grandeur.
+        </p>
+        <p class="section-text">
+          For over a century, we have hosted royalty, heads of state, and discerning travelers seeking a sanctuary away
+          from the ordinary. Our commitment has always remained the same: to provide an experience that is both grand in
+          scale and intimate in detail.
+        </p>
+      </div>
+      <div class="reveal-img-container" style="height: 500px;">
+        <img src="https://images.unsplash.com/photo-1596436889106-be35e843f974?q=80&w=800" alt="Vintage Hotel Lobby">
+      </div>
+    </div>
+  </section>
+
+  <!-- Philosophy Section -->
+  <section class="section" style="background: var(--bg-elevated); max-width: 100%; padding: 6rem 2rem; margin: 4rem 0;">
+    <div class="max-w-6xl mx-auto">
+      <div class="section-grid">
+        <div class="reveal-img-container" style="height: 450px;">
+          <img src="https://images.unsplash.com/photo-1582719508461-905c673771fd?q=80&w=800" alt="Hotel Detail">
+        </div>
+        <div class="fade-content">
+          <span class="section-label">Philosophy</span>
+          <h2 class="section-title">The Art of Hospitality</h2>
+          <p class="section-text">
+            We believe that true luxury is not about opulence, but about the feeling of being profoundly cared for. It
+            is the invisible service—the anticipation of a need before it is spoken—that defines The Grand Meridian
+            experience.
+          </p>
+          <p class="section-text">
+            Every texture, every scent, and every interaction is curated to ensure that our guests don't just stay with
+            us—they belong.
+          </p>
+
+          <div class="stats-grid">
+            <div class="stat-box">
+              <p class="stat-number">100+</p>
+              <p class="stat-label">Years of History</p>
+            </div>
+            <div class="stat-box">
+              <p class="stat-number">250</p>
+              <p class="stat-label">Luxury Suites</p>
+            </div>
+            <div class="stat-box">
+              <p class="stat-number">5</p>
+              <p class="stat-label">Star Rating</p>
+            </div>
+            <div class="stat-box">
+              <p class="stat-number">12</p>
+              <p class="stat-label">Global Awards</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Core Values -->
+  <section class="section" style="padding-top: 6rem;">
+    <div class="text-center mb-12 fade-content">
+      <span class="section-label">Our Values</span>
+      <h2 class="section-title">What Defines Us</h2>
+    </div>
+
+    <div class="values-grid">
+      <!-- Value 1 -->
+      <div class="value-card" data-delay="0">
+        <div class="value-icon">
+          <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
+          </svg>
+        </div>
+        <h3 class="value-title">Excellence</h3>
+        <p class="value-text">
+          We set the standard for luxury. From the thread count of our linens to the training of our staff, perfection
+          is our baseline.
+        </p>
+      </div>
+
+      <!-- Value 2 -->
+      <div class="value-card" data-delay="100">
+        <div class="value-icon">
+          <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+            <path
+              d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+          </svg>
+        </div>
+        <h3 class="value-title">Intimacy</h3>
+        <p class="value-text">
+          In a vast world, we offer a personal touch. We remember your name, your preferences, and your history with us.
+        </p>
+      </div>
+
+      <!-- Value 3 -->
+      <div class="value-card" data-delay="200">
+        <div class="value-icon">
+          <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="12" y1="8" x2="12" y2="12" />
+            <line x1="12" y1="16" x2="12.01" y2="16" />
+          </svg>
+        </div>
+        <h3 class="value-title">Integrity</h3>
+        <p class="value-text">
+          Trust is the foundation of our relationship with guests. We operate with transparency, honesty, and ethical
+          grace.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Leadership Team -->
+  <section class="section" style="padding-bottom: 8rem;">
+    <div class="text-center mb-12 fade-content">
+      <span class="section-label">Leadership</span>
+      <h2 class="section-title">Meet Our Team</h2>
+      <p class="text-[var(--muted)] max-w-xl mx-auto">
+        The visionaries and experts dedicated to curating your unforgettable experience.
+      </p>
+    </div>
+
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-content">
+      <div>
+        <p class="footer-brand"><span>The Grand</span> Meridian</p>
+        <p class="text-[var(--muted)] text-sm leading-relaxed">
+          Experience unparalleled luxury in the heart of the city.
+        </p>
+      </div>
+      <div>
+        <h4 class="footer-title">Quick Links</h4>
+        <ul class="footer-links">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="room.html">Rooms & Suites</a></li>
+          <li><a href="dining.html">Dining</a></li>
+          <li><a href="event.html">Event</a></li>
+          <li><a href="about.html">About Us</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="footer-title">Contact</h4>
+        <ul class="footer-links">
+          <li><a href="tel:+1234567890">+1 (234) 567-890</a></li>
+          <li><a href="mailto:info@grandmeridian.com">info@grandmeridian.com</a></li>
+          <li><a href="contact.html">123 Luxury Avenue, NY</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2024 The Grand Meridian. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script>
+    // Navigation Scroll Effect
+    const nav = document.getElementById('nav');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 80) {
+        nav.classList.add('scrolled');
+      } else {
+        nav.classList.remove('scrolled');
+      }
+    });
+
+    // Scroll Reveal Animation
+    const observerOptions = {
+      threshold: 0.15,
+      rootMargin: '0px 0px -50px 0px'
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const delay = entry.target.getAttribute('data-delay') || 0;
+          setTimeout(() => {
+            entry.target.classList.add('visible');
+          }, delay);
+        }
+      });
+    }, observerOptions);
+
+    // Observe elements
+    document.querySelectorAll('.fade-content, .reveal-img-container, .value-card, .team-card').forEach(el => {
+      observer.observe(el);
+    });
+  </script>
+</body>
+
+</html>
